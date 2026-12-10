@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Community Action Database – 2027 Climate Action Plan (concept)</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; align-items: end; }
+    @media (max-width: 900px) { .filters { grid-template-columns: 1fr; } }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { font-family: inherit; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--charcoal); }
+    .chip.active { background: var(--burgundy); color: #fff; border-color: var(--burgundy); }
+    .opp { display: flex; flex-direction: column; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; border-top: 4px solid var(--olive); }
+    .opp:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.1); }
+    .opp h3 { font-size: 1.02rem; margin: 6px 0 4px; }
+    .opp .lead { font-size: 0.8rem; color: var(--grey); margin-bottom: 8px; }
+    .opp .desc { font-size: 0.86rem; flex: 1; }
+    .opp .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.78rem; }
+    .status { font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .st-partners { background: #e7eef5; color: var(--blue); }
+    .st-funding { background: #fdecea; color: var(--rust); }
+    .st-participants { background: #fef3c7; color: #8a5a00; }
+    .st-progress { background: #e9f0d8; color: #4d5a10; }
+    .st-volunteers { background: #efe7f5; color: #6a3d8a; }
+    .needs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .need { font-size: 0.72rem; background: #f3f3f0; border-radius: 4px; padding: 2px 7px; }
+    .tier { border-radius: 8px; padding: 14px 16px; background: #fafafa; border-left: 5px solid var(--burgundy); }
+    .tier h4 { color: var(--burgundy); margin-bottom: 4px; }
+    .tier ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; }
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .stat-row { grid-template-columns: 1fr 1fr; } }
+    .match { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px dashed #eee; font-size: 0.86rem; }
+    .match:last-child { border-bottom: 0; }
+    .match .arrow { color: var(--burgundy); font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div id="site-header" data-page="actiondb"></div>
+
+  <main class="page">
+    <div class="page-intro">
+      <div>
+        <span class="rfp-tag">RFP 2.3 · Phase 3 – Action &amp; collaboration frameworks</span>
+        <h1>Banff Community Climate Action Hub</h1>
+        <p class="lede">A central place to find climate projects you can join, fund or partner on. Each opportunity links to a Climate Action Plan action,
+          shows what it needs (money, partners, volunteers, participants), and matches local organizations with each other.
+          Modelled on Whistler's action database, with a partnership structure inspired by the Teton Climate Action Partnership.</p>
+      </div>
+      <div class="flex">
+        <button class="btn primary" id="post-btn">+ Post an opportunity</button>
+      </div>
+    </div>
+
+    <div class="callout small"><strong>Example content:</strong> all opportunities, organizations, dollar amounts and progress figures below are
+      <span class="badge illustrative">Illustrative</span>. Organizations are described generically and do not represent real commitments.
+      Linked action numbers and performance measures come from the 2019 Roadmap.</div>
+
+    <div class="stat-row" id="stats"></div>
+
+    <section class="card mt-2">
+      <div class="filters">
+        <div>
+          <label for="q">Search</label>
+          <input type="text" id="q" placeholder="Try 'heat pump', 'hotel', 'transit'...">
+        </div>
+        <div>
+          <label for="f-cat">Action area</label>
+          <select id="f-cat"><option value="">All areas</option></select>
+        </div>
+        <div>
+          <label for="f-status">What's needed</label>
+          <select id="f-status"><option value="">Anything</option></select>
+        </div>
+        <div>
+          <label for="f-sort">Sort by</label>
+          <select id="f-sort">
+            <option value="impact">Largest emissions impact</option>
+            <option value="funding">Closest to funding goal</option>
+            <option value="new">Newest</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex mt-2">
+        <span class="small muted" style="font-weight:700;">I am a:</span>
+        <div class="chips" id="aud-chips"></div>
+      </div>
+    </section>
+
+    <p class="small muted mt-2" id="count"></p>
+    <div class="grid grid-3" id="cards"></div>
+
+    <div class="grid grid-2 mt-3">
+      <section class="card">
+        <div class="card-head"><h3>Suggested partner matches</h3><span class="badge illustrative">Illustrative</span></div>
+        <p class="small muted">The hub flags organizations whose offers fit another opportunity's needs, so staff can make introductions.</p>
+        <div id="matches"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Banff Climate Action Partnership</h3><span class="small muted">Proposed framework</span></div>
+        <div class="grid" style="gap:10px;">
+          <div class="tier"><h4>Partnership table</h4>Town, Parks Canada, BLLT, hospitality and business associations, Banff Centre, Roam, utilities, NGOs. Meets quarterly; avoids the summer high season for major sessions.</div>
+          <div class="tier" style="border-left-color:var(--olive);"><h4 style="color:var(--olive);">Working groups</h4>
+            <ul><li>Buildings &amp; retrofits</li><li>Local &amp; imported clean energy</li><li>Visitor &amp; local mobility</li><li>Waste &amp; circular economy</li></ul></div>
+          <div class="tier" style="border-left-color:var(--green);"><h4 style="color:var(--green);">Partner commitments</h4>Organizations sign a simple pledge, list their actions in the hub and report a few common measures each year.</div>
+          <div class="tier" style="border-left-color:var(--grey);"><h4 style="color:var(--grey);">Annual community report</h4>Progress on each action's KPIs, published alongside the inventory update.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal-head"><div><div class="small" id="m-kicker" style="opacity:0.85;"></div><h2 id="m-title"></h2></div><button class="modal-close" data-close>&times;</button></div>
+      <div class="modal-body" id="m-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="post-modal">
+    <div class="modal">
+      <div class="modal-head"><div><div class="small" style="opacity:0.85;">Community Climate Action Hub</div><h2>Post an opportunity</h2></div><button class="modal-close" data-close>&times;</button></div>
+      <div class="modal-body">
+        <form id="post-form" class="grid grid-2">
+          <div><label>Project title</label><input type="text" required placeholder="e.g. Shared EV chargers for staff housing"></div>
+          <div><label>Your organization</label><input type="text" placeholder="Business, group or 'Individual'"></div>
+          <div><label>Related Climate Action Plan area</label><select id="post-cat"></select></div>
+          <div><label>What do you need?</label><select id="post-need"></select></div>
+          <div style="grid-column:1/-1;"><label>Describe the opportunity</label><textarea placeholder="What will happen, who can help, and what difference it makes"></textarea></div>
+          <div><label>Funding sought (if any)</label><input type="number" placeholder="$"></div>
+          <div><label>Contact email</label><input type="email" placeholder="name@example.com"></div>
+          <div style="grid-column:1/-1;" class="flex spread">
+            <span class="small muted">Submissions are reviewed by Town staff before they appear.</span>
+            <button class="btn primary" type="submit">Submit for review</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    const B = window.BANFF;
+    const STATUS = {
+      partners: { l: "Seeking partners", c: "st-partners" },
+      funding: { l: "Seeking funding", c: "st-funding" },
+      participants: { l: "Seeking participants", c: "st-participants" },
+      volunteers: { l: "Seeking volunteers", c: "st-volunteers" },
+      progress: { l: "Underway", c: "st-progress" },
+    };
+    const AUD = { residents: "Resident", business: "Business", org: "Organization / institution", visitor: "Visitor-facing" };
+
+    // Roadmap Appendix 1 KPIs for linked actions
+    const KPIS = {
+      "3": ["Greenhouse gas emissions (t/yr)", "Residential building energy use (MWh/yr)", "Retrofit program participation rate"],
+      "4": ["Greenhouse gas emissions (t/yr)", "Commercial building energy use (MWh/yr)", "Retrofit program participation rate"],
+      "6": ["Recommissioning schedule registry", "Buildings' energy bills"],
+      "8": ["Greenhouse gas emissions (t/yr)", "Total waste diverted (t/yr)", "Annual energy generation (GJ/yr)"],
+      "13c": ["Total solar installed (kW)", "Annual output (kWh)", "Average install cost ($/W)", "User experience surveys"],
+      "17a": ["Program participants and local installs", "User energy and emissions savings", "User experience"],
+      "17b": ["Program participants and local installs", "User energy and emissions savings", "User experience"],
+      "19": ["Community participation (MWh, % of demand)", "Greenhouse gas emissions (t/yr)"],
+      "21-23": ["Ridership", "Hospitality and tourism transit program participation", "Transit mode share"],
+      "26b": ["EV market penetration", "Available charging infrastructure", "EV user experience"],
+      "27": ["EV market penetration", "Available charging infrastructure"],
+      "28": ["Car share memberships", "Car share vehicle VKT", "Personal car ownership per capita"],
+      "30": ["Walk and bike mode shares", "Bike share membership", "Traffic counter data"],
+    };
+
+    const OPPS = [
+      { id: 1, t: "Solar carport demonstration at a municipal parking lot", lead: "Town of Banff (concept)", act: "13c", cat: "B", aud: ["org", "business"], st: "funding", goal: 1200000, raised: 350000, kt: 0.15, needs: ["Funding", "Parks Canada review", "Design input"], d: "Build a visible solar canopy over part of a Town lot to show the technology works in Banff, provide snow shelter and host EV chargers. Roadmap short-term priority.", offers: [], days: 12 },
+      { id: 2, t: "Hotel deep-retrofit cohort", lead: "Hospitality association (example)", act: "4", cat: "A", aud: ["business"], st: "participants", goal: 0, raised: 0, kt: 2.4, needs: ["5–8 hotel properties", "Energy auditor", "Financing partner"], d: "A group of hotels go through audits, design and financing together, sharing contractors and lessons. Scheduled for shoulder seasons to avoid summer peak.", offers: ["Peer mentoring"], days: 4 },
+      { id: 3, t: "Cold-climate heat pump bulk buy", lead: "Community energy co-op (example)", act: "17a", cat: "B", aud: ["residents"], st: "participants", goal: 0, raised: 0, kt: 0.12, needs: ["40 households", "Qualified installers"], d: "Neighbours sign up together to get a group price on cold-climate air-source heat pumps, with hybrid set-ups for extreme cold.", offers: ["Volunteer coordinators"], days: 20 },
+      { id: 4, t: "Staff e-bike share for seasonal workers", lead: "Hotel group (example)", act: "30", cat: "D", aud: ["business", "residents"], st: "partners", goal: 85000, raised: 40000, kt: 0.05, needs: ["Bike share operator", "Secure storage sites"], d: "Shared e-bikes stationed at staff housing and major employers, so seasonal staff can commute without a car.", offers: ["Storage space", "Co-funding"], days: 9 },
+      { id: 5, t: "Regional food-waste-to-biogas feasibility study", lead: "Bow Valley municipalities (concept)", act: "8", cat: "B", aud: ["org"], st: "funding", goal: 180000, raised: 60000, kt: 1.8, needs: ["Funding", "Waste data", "Technical consultant"], d: "Test whether pooling organic waste across the Bow Valley makes an anaerobic digester viable, producing renewable natural gas.", offers: [], days: 30 },
+      { id: 6, t: "Destination EV charging at accommodations", lead: "Accommodation providers (example)", act: "26b", cat: "D", aud: ["business", "visitor"], st: "partners", goal: 0, raised: 0, kt: 3.1, needs: ["Charging network operator", "Electrical capacity check"], d: "Hotels add Level 2 chargers for overnight guests and promote 'charge while you stay' through visitor marketing.", offers: ["Parking stalls", "Marketing reach"], days: 2 },
+      { id: 7, t: "Renewable electricity buyers' group", lead: "Large energy users (concept)", act: "19", cat: "C", aud: ["business", "org"], st: "participants", goal: 0, raised: 0, kt: 6.5, needs: ["Anchor buyers", "Legal advice on Alberta market rules"], d: "Major users pool demand to sign a long-term renewable power agreement, testing what Alberta's market rules allow.", offers: ["Load data"], days: 15 },
+      { id: 8, t: "Building recommissioning tune-up program", lead: "Town of Banff (concept)", act: "6", cat: "A", aud: ["business", "org"], st: "progress", goal: 120000, raised: 120000, kt: 0.6, needs: ["More participating buildings"], d: "Commissioning agents reset heating, ventilation and controls in large buildings every five years. Low cost, quick savings.", offers: [], days: 45 },
+      { id: 9, t: "'Arrive car-free' visitor packages", lead: "Tourism partners (example)", act: "21-23", cat: "D", aud: ["business", "visitor"], st: "partners", goal: 60000, raised: 15000, kt: 2.2, needs: ["Accommodation partners", "Transit operator", "Booking platform"], d: "Bundle intercity coach, Roam passes and attraction deals into bookable packages that reward visitors who leave the car at home.", offers: ["Marketing reach"], days: 6 },
+      { id: 10, t: "Home retrofit navigator (one-stop shop)", lead: "Local NGO (example)", act: "3", cat: "A", aud: ["residents"], st: "funding", goal: 220000, raised: 90000, kt: 0.9, needs: ["Funding", "Energy advisors"], d: "A single point of contact that helps homeowners and landlords with audits, contractors, rebates and financing.", offers: [], days: 18 },
+      { id: 11, t: "Restaurant kitchen electrification pilot", lead: "Restaurant owners (example)", act: "17b", cat: "B", aud: ["business"], st: "participants", goal: 0, raised: 0, kt: 0.3, needs: ["3 pilot restaurants", "Induction equipment supplier"], d: "Swap gas cooking for induction in a few kitchens and publish the results on cost, comfort and energy use.", offers: [], days: 25 },
+      { id: 12, t: "Volunteer home energy coaches", lead: "Residents' group (example)", act: "3", cat: "A", aud: ["residents"], st: "volunteers", goal: 0, raised: 0, kt: 0.1, needs: ["12 volunteers", "Training materials"], d: "Trained volunteers visit neighbours to share simple energy-saving tips and explain available incentives.", offers: ["Training"], days: 7 },
+      { id: 13, t: "Tour operator fleet electrification", lead: "Tour operators (example)", act: "27", cat: "D", aud: ["business"], st: "progress", goal: 0, raised: 0, kt: 1.4, needs: ["Depot charging", "Shared maintenance training"], d: "Operators share depot charging and maintenance know-how as they switch shuttles and tour vans to electric.", offers: ["Depot charging capacity"], days: 40 },
+      { id: 14, t: "Canmore–Banff commuter carpool and car share", lead: "Employers' network (example)", act: "28", cat: "D", aud: ["business", "residents"], st: "partners", goal: 30000, raised: 5000, kt: 0.4, needs: ["Car share provider", "Employer sign-ups"], d: "Match commuters travelling from Canmore and add a small car share fleet at major workplaces.", offers: [], days: 11 },
+    ];
+
+    const fCat = document.getElementById("f-cat");
+    Object.entries(B.categories).forEach(([k, c]) => fCat.insertAdjacentHTML("beforeend", `<option value="${k}">${c.name}</option>`));
+    const fSt = document.getElementById("f-status");
+    Object.entries(STATUS).forEach(([k, s]) => fSt.insertAdjacentHTML("beforeend", `<option value="${k}">${s.l}</option>`));
+    document.getElementById("post-cat").innerHTML = fCat.innerHTML.replace("All areas", "Choose an area");
+    document.getElementById("post-need").innerHTML = Object.values(STATUS).map(s => `<option>${s.l}</option>`).join("");
+
+    let aud = "";
+    const chips = document.getElementById("aud-chips");
+    chips.innerHTML = `<button class="chip active" data-a="">Everyone</button>` + Object.entries(AUD).map(([k, l]) => `<button class="chip" data-a="${k}">${l}</button>`).join("");
+    chips.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+      chips.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active"); aud = c.dataset.a; render();
+    }));
+
+    function stats() {
+      const sought = OPPS.reduce((s, o) => s + Math.max(0, o.goal - o.raised), 0);
+      const kt = OPPS.reduce((s, o) => s + o.kt, 0);
+      const s = (l, v, n) => `<div class="card kpi olive"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`;
+      document.getElementById("stats").innerHTML =
+        s("Open opportunities", OPPS.length, "Across all four action areas") +
+        s("Funding still sought", B.money(sought), "Toward listed projects") +
+        s("Potential reduction", `${B.fmt(kt, 1)} <small>kt/yr</small>`, "If all listed projects succeed") +
+        s("Partner matches suggested", "6", "Introductions pending");
+    }
+
+    function render() {
+      const q = document.getElementById("q").value.toLowerCase();
+      const cat = fCat.value, st = fSt.value, sort = document.getElementById("f-sort").value;
+      let list = OPPS.filter(o =>
+        (!q || (o.t + o.d + o.lead + o.needs.join(" ")).toLowerCase().includes(q)) &&
+        (!cat || o.cat === cat) && (!st || o.st === st) && (!aud || o.aud.includes(aud)));
+      if (sort === "impact") list.sort((a, b) => b.kt - a.kt);
+      if (sort === "funding") list.sort((a, b) => (b.goal ? b.raised / b.goal : -1) - (a.goal ? a.raised / a.goal : -1));
+      if (sort === "new") list.sort((a, b) => a.days - b.days);
+      document.getElementById("count").textContent = `Showing ${list.length} of ${OPPS.length} opportunities`;
+      document.getElementById("cards").innerHTML = list.map(o => {
+        const c = B.categories[o.cat];
+        const pct = o.goal ? Math.round(o.raised / o.goal * 100) : null;
+        return `<article class="card opp" data-id="${o.id}" style="border-top-color:${c.color}">
+          <div class="flex spread"><span class="status ${STATUS[o.st].c}">${STATUS[o.st].l}</span><span class="small muted">Action ${o.act}</span></div>
+          <h3>${o.t}</h3>
+          <div class="lead">${o.lead} · ${c.name}</div>
+          <div class="desc">${o.d}</div>
+          ${pct !== null ? `<div class="mt-1"><div class="flex spread small"><span>${B.money(o.raised)} of ${B.money(o.goal)}</span><span>${pct}%</span></div><div class="progress"><span style="width:${pct}%"></span></div></div>` : ""}
+          <div class="needs">${o.needs.map(n => `<span class="need">${n}</span>`).join("")}</div>
+          <div class="foot"><span class="muted">~${B.fmt(o.kt, 2)} kt CO₂e/yr · posted ${o.days} days ago</span><span style="color:var(--burgundy);font-weight:800;">View →</span></div>
+        </article>`;
+      }).join("") || `<div class="card">No opportunities match. <a href="#" id="clear">Clear filters</a></div>`;
+      document.querySelectorAll(".opp").forEach(el => el.addEventListener("click", () => openOpp(+el.dataset.id)));
+      const clr = document.getElementById("clear");
+      if (clr) clr.addEventListener("click", e => { e.preventDefault(); document.getElementById("q").value = ""; fCat.value = ""; fSt.value = ""; aud = ""; chips.querySelector(".chip").click(); });
+    }
+
+    function openOpp(id) {
+      const o = OPPS.find(x => x.id === id);
+      const act = B.actions.find(a => a.id === o.act || a.id.split("-").includes(o.act) || a.id.startsWith(o.act));
+      const kp = KPIS[o.act] || ["Greenhouse gas emissions (t/yr)"];
+      const pct = o.goal ? Math.round(o.raised / o.goal * 100) : null;
+      document.getElementById("m-kicker").textContent = `${STATUS[o.st].l} · Linked to Climate Action Plan action ${o.act}`;
+      document.getElementById("m-title").textContent = o.t;
+      document.getElementById("m-body").innerHTML = `
+        <div class="grid grid-2">
+          <div>
+            <h4>About</h4><p>${o.d}</p>
+            <h4>Led by</h4><p>${o.lead}</p>
+            <h4>What's needed</h4><ul>${o.needs.map(n => `<li>${n}</li>`).join("")}</ul>
+            ${o.offers.length ? `<h4>What they can offer others</h4><ul>${o.offers.map(n => `<li>${n}</li>`).join("")}</ul>` : ""}
+          </div>
+          <div>
+            ${pct !== null ? `<h4>Funding</h4><div class="flex spread small"><span>${B.money(o.raised)} raised of ${B.money(o.goal)}</span><span>${pct}%</span></div><div class="progress mb-0"><span style="width:${pct}%"></span></div><br>` : ""}
+            <h4>Estimated impact</h4><p>~${B.fmt(o.kt, 2)} kt CO₂e per year <span class="badge illustrative">Illustrative</span></p>
+            <h4>Plan link</h4><p class="small">${act ? `<strong>${act.id} ${act.name}</strong>. 2019 Roadmap assumption: ${act.assume}.` : ""}</p>
+            <h4>How progress is tracked</h4><ul class="small">${kp.map(k => `<li>${k}</li>`).join("")}</ul>
+            <p class="source-note">KPIs from Roadmap Appendix 1 (Implementation Blueprint).</p>
+          </div>
+        </div>
+        <div class="callout burgundy mt-2">
+          <form class="grid grid-2" id="help-form">
+            <div><label>I can help with</label><select>${o.needs.map(n => `<option>${n}</option>`).join("")}<option>Something else</option></select></div>
+            <div><label>Email</label><input type="email" placeholder="name@example.com"></div>
+            <div style="grid-column:1/-1;" class="flex spread"><span class="small">The project lead and Town climate staff will be notified.</span><button class="btn primary" type="submit">I can help</button></div>
+          </form>
+        </div>`;
+      document.getElementById("help-form").addEventListener("submit", e => { e.preventDefault(); close("modal"); toast("Thanks! (Demo) Your offer would be sent to the project lead."); });
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function close(id) { document.getElementById(id).classList.remove("open"); }
+    document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest(".modal-backdrop").classList.remove("open")));
+    document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
+    document.getElementById("post-btn").addEventListener("click", () => document.getElementById("post-modal").classList.add("open"));
+    document.getElementById("post-form").addEventListener("submit", e => { e.preventDefault(); close("post-modal"); toast("Submitted for review (demo). Staff would approve before it goes live."); });
+
+    function matches() {
+      const m = [
+        ["Accommodation providers (example)", "offer marketing reach to", "'Arrive car-free' visitor packages"],
+        ["Hotel group (example)", "offers storage space for", "Canmore–Banff commuter car share"],
+        ["Tour operators (example)", "offer depot charging capacity to", "Staff e-bike share (e-bike charging)"],
+        ["Hospitality association (example)", "offers peer mentoring to", "Restaurant kitchen electrification pilot"],
+        ["Community energy co-op (example)", "offers volunteer coordinators to", "Volunteer home energy coaches"],
+        ["Large energy users (concept)", "offer load data to", "Regional biogas feasibility study"],
+      ];
+      document.getElementById("matches").innerHTML = m.map(x => `<div class="match"><strong>${x[0]}</strong><span class="arrow">→</span><span>${x[1]} <strong>${x[2]}</strong></span></div>`).join("");
+    }
+
+    ["q", "f-cat", "f-status", "f-sort"].forEach(id => document.getElementById(id).addEventListener("input", render));
+    stats(); render(); matches();
+  })();
+  </script>
+</body>
+</html>

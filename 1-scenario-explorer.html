@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Scenario Explorer – 2027 Climate Action Plan (concept)</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .controls-panel { max-height: 1040px; overflow-y: auto; padding: 0; }
+    .controls-panel .section { padding: 14px 18px; border-bottom: 1px solid #eee; }
+    .controls-panel .section:last-child { border-bottom: 0; }
+    .class-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .class-head h4 { margin: 0; color: var(--charcoal); text-transform: none; letter-spacing: 0; font-size: 0.95rem; }
+    .class-head .sum { font-size: 0.78rem; color: var(--grey); font-weight: 700; white-space: nowrap; }
+    .class-desc { font-size: 0.78rem; color: var(--grey); margin-bottom: 8px; }
+    .act { padding: 6px 0 8px; border-top: 1px dashed #eee; }
+    .act:first-of-type { border-top: 0; }
+    .act-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.84rem; }
+    .act-top .nm { font-weight: 700; }
+    .act-top .nm .id { color: var(--grey); font-weight: 400; margin-right: 4px; }
+    .act-top .val { font-weight: 800; color: var(--burgundy); min-width: 44px; text-align: right; }
+    .act-meta { font-size: 0.72rem; color: var(--grey); display: flex; gap: 10px; }
+    .act input[type=range] { margin: 2px 0 0; height: 18px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .tabs { display: flex; gap: 0; border-bottom: 2px solid #eee; margin: -4px 0 14px; }
+    .tabs button { font-family: inherit; background: none; border: 0; padding: 10px 16px; font-weight: 700; font-size: 0.88rem; color: var(--grey); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .tabs button.active { color: var(--burgundy); border-bottom-color: var(--burgundy); }
+    #mac-svg text { font-family: var(--font); }
+    .mac-bar { cursor: pointer; }
+    .mac-bar:hover { opacity: 0.75; }
+    table.data input { padding: 4px 6px; font-size: 0.82rem; width: 80px; text-align: right; }
+    table.data select { padding: 4px 6px; font-size: 0.8rem; width: auto; }
+    .ext-row { display: grid; grid-template-columns: 1fr 50px; gap: 6px; align-items: center; font-size: 0.84rem; }
+    .legend-inline { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.78rem; color: var(--grey); }
+  </style>
+</head>
+<body>
+  <div id="site-header" data-page="scenario"></div>
+
+  <main class="page">
+    <div class="page-intro">
+      <div>
+        <span class="rfp-tag">RFP 2.2 · Phase 2 – Pathway development &amp; preliminary scenario modelling</span>
+        <h1>Scenario Explorer: Banff's menu of options</h1>
+        <p class="lede">Turn actions up or down and see how Banff's emissions pathway responds against
+          business-as-usual and the community targets. Actions are grouped into the three classes the RFP asks for.
+          The starting point is the 2019 Roadmap's 30 actions; the 2027 update would replace these with re-modelled values.</p>
+      </div>
+      <div class="card" style="max-width:340px;">
+        <h4>Start from a preset</h4>
+        <div class="btn-group" id="presets">
+          <button class="btn small" data-preset="bau">Business as usual</button>
+          <button class="btn small" data-preset="external">Regardless of local action</button>
+          <button class="btn small" data-preset="essential">+ Essential local actions</button>
+          <button class="btn small active" data-preset="roadmap">2019 Roadmap (all actions)</button>
+        </div>
+        <p class="small muted mt-1 mb-0">Each preset adds the next class, building up the pathway step by step.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-4" id="kpis"></div>
+
+    <div class="grid grid-sidebar mt-2">
+      <aside class="card controls-panel" id="controls">
+        <div class="section">
+          <h4>External trends (sensitivity)</h4>
+          <div class="ext-row">
+            <span>Grid cleaner than 2019 forecast</span><strong id="grid-val">0%</strong>
+          </div>
+          <input type="range" id="grid" min="0" max="80" step="5" value="0">
+          <p class="small muted mb-0">The 2019 model held Alberta's grid at 327 g/kWh after 2031. Coal phase-out happened earlier than assumed.
+            This slider cuts business-as-usual electricity emissions and reduces the benefit of actions that displace grid power.
+            <span class="badge illustrative">Illustrative</span></p>
+        </div>
+        <div id="action-controls"></div>
+      </aside>
+
+      <section class="card">
+        <div class="tabs" id="tabs">
+          <button class="active" data-tab="wedge">Emissions pathway</button>
+          <button data-tab="mac">Cost per tonne</button>
+          <button data-tab="inputs">Model inputs (editable)</button>
+        </div>
+
+        <div data-panel="wedge">
+          <div class="card-head">
+            <h3>Community emissions 2016–2050 (kt CO₂e)</h3>
+            <div class="flex">
+              <span class="small muted">Group wedges by</span>
+              <div class="seg" id="groupby">
+                <button data-g="cls" class="active">RFP class</button>
+                <button data-g="cat">Roadmap category</button>
+                <button data-g="top">Largest actions</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-wrap tall"><canvas id="wedge"></canvas></div>
+          <div class="callout info small">
+            <strong>How to read this:</strong> the dark area is what Banff still emits. Each coloured wedge on top of it is a reduction
+            from an action. The top edge is the business-as-usual path, which already falls because of external trends.
+            Diamonds mark the 2030 (−30%) and 2050 (−80%) targets relative to 2016.
+          </div>
+          <p class="source-note"><strong>Sources:</strong> BAU path approximated from Roadmap Figure 17. Wedge sizes rebuilt from
+            each action's 2050 and 2020–2050 reductions (Roadmap p. ix). <strong>Simplification:</strong> wedges scale linearly with the
+            sliders and are added together. The Roadmap notes that action impacts are interdependent; the full model would capture
+            those interactions.</p>
+        </div>
+
+        <div data-panel="mac" class="hidden">
+          <div class="card-head">
+            <h3>Marginal abatement cost curve</h3>
+            <span class="legend-inline" id="mac-legend"></span>
+          </div>
+          <p class="small muted">Bar width is the cumulative 2020–2050 reduction (scaled by your settings); bar height is net cost (+) or saving (−) per tonne.
+            Actions below the line save money over their life. Hover or click a bar for details.</p>
+          <div style="overflow-x:auto;"><svg id="mac-svg" width="100%" height="440" viewBox="0 0 900 440" preserveAspectRatio="none"></svg></div>
+          <div id="mac-detail" class="callout small">Click a bar to see the action's details.</div>
+          <p class="source-note"><strong>Source:</strong> cost per tonne from Roadmap Figure 51 (2016 $). These values pre-date changes to federal carbon
+            pricing and current capital costs, and would be recalculated in Phase 4.</p>
+        </div>
+
+        <div data-panel="inputs" class="hidden">
+          <div class="card-head">
+            <h3>Model inputs</h3>
+            <div class="flex">
+              <button class="btn small ghost" id="reset-inputs">Reset to 2019 values</button>
+              <button class="btn small primary" id="export-csv">Download inputs (CSV)</button>
+            </div>
+          </div>
+          <div class="callout burgundy small">
+            <strong>Built for staff handover (RFP 2.2):</strong> every number behind the charts can be viewed and edited here.
+            Edits update the charts straight away. In the delivered tool, inputs would be stored in an open, documented format
+            so Town staff can update the inventory and run scenarios without the consultant.
+          </div>
+          <div class="table-scroll" style="max-height:620px;">
+            <table class="data" id="inputs-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Action</th><th>RFP class</th>
+                  <th class="num">Ambition</th><th class="num">kt removed in 2050</th>
+                  <th class="num">kt removed 2020–50</th><th class="num">$/t CO₂e</th><th>Key 2019 assumption</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/chart.umd.min.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    const B = window.BANFF;
+    const ORIGINAL = JSON.parse(JSON.stringify(B.actions.map(a => ({ id: a.id, v: a.v, cum: a.cum, mac: a.mac, cls: a.cls }))));
+    const state = { scale: {}, grid: 0, groupBy: "cls" };
+    B.actions.forEach(a => state.scale[a.id] = 1);
+
+    const GRID_SENSITIVE = ["18-19", "13a", "13b", "13c-14", "15"];
+    const target2030 = B.targets.baseline / 1000 * (1 - B.targets.y2030.pct);
+    const target2050 = B.targets.baseline / 1000 * (1 - B.targets.y2050.pct);
+
+    function rebuildProfiles() {
+      // Re-derive each wedge profile after an input edit, reusing data.js logic.
+      B.actions.forEach(a => {
+        const tmp = Object.assign({}, a);
+        a.profile = (function (x) {
+          const out = {}; const v = x.v, cum = x.cum;
+          for (let y = 2016; y <= 2050; y++) out[y] = 0;
+          if (v <= 0.0001) { for (let k = 0; k < 14; k++) out[2022 + k] = (cum / 14) * (1 - k / 14) * 2; return out; }
+          const R = cum / v;
+          if (R <= 30) {
+            const F = Math.min(2049, Math.max(2021, 2020 + 2 * (30 - R)));
+            for (let y = 2020; y <= 2050; y++) out[y] = y < F ? v * (y - 2020) / (F - 2020) : v;
+          } else {
+            const peak = Math.max(v, (cum - 14.5 * v) / 15);
+            for (let y = 2020; y <= 2050; y++) out[y] = y <= 2022 ? peak * (y - 2020) / 2 : peak + (v - peak) * (y - 2022) / 28;
+          }
+          return out;
+        })(tmp);
+      });
+    }
+
+    function gridRamp(y) { return y < 2024 ? 0 : Math.min(1, (y - 2023) / 6); }
+
+    function compute() {
+      const g = state.grid;
+      const res = { years: B.years, bau: [], remaining: [], wedges: {} };
+      B.actions.forEach(a => res.wedges[a.id] = []);
+      B.years.forEach((y, i) => {
+        const bau = B.bau(y) - g * gridRamp(y) * B.bauElec(y);
+        let total = 0;
+        const vals = {};
+        B.actions.forEach(a => {
+          let w = (a.profile[y] || 0) * state.scale[a.id];
+          if (GRID_SENSITIVE.includes(a.id)) w *= (1 - g * gridRamp(y));
+          vals[a.id] = w; total += w;
+        });
+        const cap = total > bau * 0.98 ? (bau * 0.98) / total : 1;
+        B.actions.forEach(a => res.wedges[a.id].push(vals[a.id] * cap));
+        res.bau.push(bau);
+        res.remaining.push(bau - total * cap);
+      });
+      return res;
+    }
+
+    // ---------- Controls ----------
+    function renderControls() {
+      const host = document.getElementById("action-controls");
+      host.innerHTML = Object.entries(B.classes).map(([k, c]) => {
+        const acts = B.actions.filter(a => a.cls === k).sort((a, b) => b.v - a.v);
+        const desc = {
+          external: "Mostly driven by markets, codes and senior-government policy. Local role is to support and accelerate.",
+          essential: "Reductions the target cannot be met without. Engagement focuses on <em>how</em>, not <em>whether</em>.",
+          choice: "Real choices where the community can weigh priorities, costs and co-benefits.",
+        }[k];
+        return `<div class="section">
+          <div class="class-head"><h4><span class="dot" style="background:${c.color}"></span>${c.name}</h4><span class="sum" id="sum-${k}"></span></div>
+          <div class="class-desc">${desc} <span class="badge illustrative">Preliminary classification</span></div>
+          ${acts.map(a => `
+            <div class="act">
+              <div class="act-top"><span class="nm"><span class="id">${a.id}</span>${a.name}</span><span class="val" id="val-${a.id}">100%</span></div>
+              <input type="range" min="0" max="150" step="10" value="100" data-id="${a.id}">
+              <div class="act-meta"><span><span class="dot" style="background:${B.categories[a.cat].color}"></span>${B.categories[a.cat].name}</span>
+              <span>${B.fmt(a.v, 1)} kt in 2050 at 100%</span></div>
+            </div>`).join("")}
+        </div>`;
+      }).join("");
+      host.querySelectorAll("input[type=range]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          state.scale[inp.dataset.id] = inp.value / 100;
+          setPresetActive(null);
+          update();
+        });
+      });
+    }
+
+    function syncSliders() {
+      document.querySelectorAll("#action-controls input[type=range]").forEach(inp => {
+        inp.value = Math.round(state.scale[inp.dataset.id] * 100);
+      });
+    }
+
+    function setPresetActive(p) {
+      document.querySelectorAll("#presets .btn").forEach(b => b.classList.toggle("active", b.dataset.preset === p));
+    }
+
+    document.querySelectorAll("#presets .btn").forEach(btn => btn.addEventListener("click", () => {
+      const p = btn.dataset.preset;
+      B.actions.forEach(a => {
+        let on = 0;
+        if (p === "roadmap") on = 1;
+        if (p === "external") on = a.cls === "external" ? 1 : 0;
+        if (p === "essential") on = a.cls !== "choice" ? 1 : 0;
+        state.scale[a.id] = on;
+      });
+      setPresetActive(p);
+      syncSliders();
+      update();
+    }));
+
+    document.getElementById("grid").addEventListener("input", e => {
+      state.grid = e.target.value / 100;
+      document.getElementById("grid-val").textContent = e.target.value + "%";
+      update();
+    });
+
+    document.querySelectorAll("#groupby button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#groupby button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      state.groupBy = b.dataset.g;
+      update();
+    }));
+
+    document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#tabs button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+      if (b.dataset.tab === "mac") renderMac();
+    }));
+
+    // ---------- KPIs ----------
+    function renderKpis(r) {
+      const i30 = B.years.indexOf(2030), i50 = B.years.indexOf(2050);
+      const e30 = r.remaining[i30], e50 = r.remaining[i50];
+      const base = B.targets.baseline / 1000;
+      let num = 0, den = 0;
+      B.actions.forEach(a => { const t = a.cum * state.scale[a.id]; num += a.mac * t; den += t; });
+      const wmac = den > 0 ? num / den : 0;
+      const k = (cls, label, value, note) => `<div class="card kpi ${cls}"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
+      document.getElementById("kpis").innerHTML =
+        k(e30 <= target2030 ? "good" : "bad", "2030 emissions", `${B.fmt(e30)} <small>kt</small>`,
+          `${B.fmt((1 - e30 / base) * 100)}% below 2016 · target ${B.fmt(target2030)} kt ${e30 <= target2030 ? "✓ met" : "✗ missed by " + B.fmt(e30 - target2030) + " kt"}`) +
+        k(e50 <= target2050 ? "good" : "bad", "2050 emissions", `${B.fmt(e50)} <small>kt</small>`,
+          `${B.fmt((1 - e50 / base) * 100)}% below 2016 · target ${B.fmt(target2050)} kt ${e50 <= target2050 ? "✓ met" : "✗ missed by " + B.fmt(e50 - target2050) + " kt"}`) +
+        k("olive", "Reduction from actions in 2050", `${B.fmt(r.bau[i50] - e50)} <small>kt</small>`,
+          `Against business as usual of ${B.fmt(r.bau[i50])} kt in 2050`) +
+        (den > 0
+          ? k(wmac <= 0 ? "good" : "warn", "Average cost per tonne", `${wmac < 0 ? "−" : ""}$${B.fmt(Math.abs(wmac))} <small>/t</small>`,
+              `${wmac <= 0 ? "Net saving" : "Net cost"} per tonne, weighted by reductions · 2019 values`)
+          : k("olive", "Average cost per tonne", "–", "No local actions selected"));
+
+      Object.keys(B.classes).forEach(c => {
+        const sum = B.actions.filter(a => a.cls === c).reduce((s, a) => s + a.v * state.scale[a.id], 0);
+        const el = document.getElementById("sum-" + c);
+        if (el) el.textContent = B.fmt(sum, 1) + " kt in 2050";
+      });
+      B.actions.forEach(a => { const el = document.getElementById("val-" + a.id); if (el) el.textContent = Math.round(state.scale[a.id] * 100) + "%"; });
+    }
+
+    // ---------- Wedge chart ----------
+    let chart;
+    function groups() {
+      if (state.groupBy === "cat") return Object.entries(B.categories).map(([k, c]) => ({ name: c.name, color: c.color, ids: B.actions.filter(a => a.cat === k).map(a => a.id) }));
+      if (state.groupBy === "cls") return ["external", "essential", "choice"].map(k => ({ name: B.classes[k].short, color: B.classes[k].color, ids: B.actions.filter(a => a.cls === k).map(a => a.id) }));
+      const sorted = [...B.actions].sort((a, b) => b.cum - a.cum);
+      const palette = ["#802c33", "#b14637", "#c9a227", "#8b8e69", "#12639d", "#76881d", "#0098f7"];
+      const top = sorted.slice(0, 7).map((a, i) => ({ name: a.name, color: palette[i], ids: [a.id] }));
+      top.push({ name: "All other actions", color: "#cfcfc8", ids: sorted.slice(7).map(a => a.id) });
+      return top;
+    }
+
+    function hexA(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+
+    function renderWedge(r) {
+      const gs = groups();
+      const ds = [{
+        label: "Remaining emissions", data: r.remaining, borderColor: "#443f3b", backgroundColor: "rgba(68,63,59,0.85)",
+        fill: "origin", pointRadius: 0, borderWidth: 1, stack: "s", order: 10,
+      }];
+      gs.forEach(g => {
+        const data = B.years.map((y, i) => g.ids.reduce((s, id) => s + r.wedges[id][i], 0));
+        ds.push({ label: g.name, data, borderColor: g.color, backgroundColor: hexA(g.color, 0.8), fill: "-1", pointRadius: 0, borderWidth: 1, stack: "s", order: 10 });
+      });
+      ds.push({ label: "Business as usual", data: r.bau, borderColor: "#111", borderDash: [6, 4], borderWidth: 2, fill: false, pointRadius: 0, stack: "bau", order: 1 });
+      ds.push({
+        label: "Targets", data: B.years.map(y => y === 2030 ? target2030 : y === 2050 ? target2050 : null),
+        borderColor: "#c9a227", backgroundColor: "#c9a227", pointStyle: "rectRot", pointRadius: 9, pointHoverRadius: 11, showLine: false, stack: "tgt", order: 0,
+      });
+
+      if (!chart) {
+        chart = new Chart(document.getElementById("wedge"), {
+          type: "line",
+          data: { labels: B.years, datasets: ds },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+            interaction: { mode: "index", intersect: false },
+            scales: {
+              y: { stacked: true, min: 0, max: 450, title: { display: true, text: "kt CO₂e" } },
+              x: { ticks: { maxTicksLimit: 12 } },
+            },
+            plugins: {
+              legend: { position: "bottom" },
+              tooltip: {
+                callbacks: {
+                  label: c => c.raw == null ? null : `${c.dataset.label}: ${B.fmt(c.raw, 1)} kt`,
+                },
+                filter: c => c.raw != null && c.raw > 0.05,
+              },
+            },
+          },
+        });
+      } else {
+        chart.data.datasets = ds;
+        chart.update();
+      }
+    }
+
+    // ---------- MAC curve ----------
+    function renderMac() {
+      const svg = document.getElementById("mac-svg");
+      const W = 900, H = 440, m = { l: 64, r: 16, t: 16, b: 46 };
+      const items = B.actions.map(a => ({ a, w: a.cum * state.scale[a.id] })).filter(x => x.w > 0.5).sort((x, y) => x.a.mac - y.a.mac);
+      const totalW = items.reduce((s, x) => s + x.w, 0) || 1;
+      const yMin = -1000, yMax = 600;
+      const sx = v => m.l + (v / totalW) * (W - m.l - m.r);
+      const sy = v => m.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * (H - m.t - m.b);
+      let html = "";
+      for (let v = yMin; v <= yMax; v += 200) {
+        html += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="${v === 0 ? "#443f3b" : "#eee"}" stroke-width="${v === 0 ? 1.5 : 1}"/>`;
+        html += `<text x="${m.l - 8}" y="${sy(v) + 4}" text-anchor="end" font-size="11" fill="#66665d">${v < 0 ? "−$" + Math.abs(v) : "$" + v}</text>`;
+      }
+      let x = 0;
+      items.forEach(it => {
+        const x0 = sx(x), x1 = sx(x + it.w);
+        const y0 = sy(0), y1 = sy(it.a.mac);
+        const col = B.classes[it.a.cls].color;
+        html += `<rect class="mac-bar" data-id="${it.a.id}" x="${x0 + 0.5}" width="${Math.max(1, x1 - x0 - 1)}" y="${Math.min(y0, y1)}" height="${Math.max(1, Math.abs(y1 - y0))}" fill="${col}">
+          <title>${it.a.id} ${it.a.name}\n${it.a.mac < 0 ? "Saves" : "Costs"} $${Math.abs(it.a.mac)}/t · ${B.fmt(it.w)} kt (2020–2050)</title></rect>`;
+        if (x1 - x0 > 26) html += `<text x="${(x0 + x1) / 2}" y="${it.a.mac < 0 ? y1 + 14 : y1 - 5}" text-anchor="middle" font-size="10" fill="#443f3b">${it.a.id}</text>`;
+        x += it.w;
+      });
+      for (let t = 0; t <= totalW; t += 500) html += `<text x="${sx(t)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="#66665d">${B.fmt(t)}</text>`;
+      html += `<text x="${(W + m.l) / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#443f3b">Cumulative reduction 2020–2050 (kt CO₂e)</text>`;
+      html += `<text transform="translate(14 ${H / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#443f3b">$ per tonne (2016 $)</text>`;
+      svg.innerHTML = html;
+      svg.querySelectorAll(".mac-bar").forEach(b => b.addEventListener("click", () => {
+        const a = B.actions.find(z => z.id === b.dataset.id);
+        document.getElementById("mac-detail").innerHTML = `<strong>${a.id} · ${a.name}</strong> <span class="badge cls-${a.cls}">${B.classes[a.cls].short}</span><br>
+          ${a.mac < 0 ? "Net saving" : "Net cost"} of <strong>$${Math.abs(a.mac)}/t</strong>, ${B.fmt(a.cum * state.scale[a.id])} kt removed 2020–2050 at current ambition.<br>
+          <span class="muted">2019 assumption: ${a.assume}</span>`;
+      }));
+      document.getElementById("mac-legend").innerHTML = Object.values(B.classes).map(c => `<span><span class="dot" style="background:${c.color}"></span>${c.short}</span>`).join("");
+    }
+
+    // ---------- Inputs table ----------
+    function renderInputs() {
+      const tb = document.querySelector("#inputs-table tbody");
+      tb.innerHTML = B.actions.map(a => `
+        <tr>
+          <td>${a.id}</td><td><strong>${a.name}</strong><br><span class="small muted">${B.categories[a.cat].name}</span></td>
+          <td><select data-id="${a.id}" data-f="cls">${Object.entries(B.classes).map(([k, c]) => `<option value="${k}" ${a.cls === k ? "selected" : ""}>${c.short}</option>`).join("")}</select></td>
+          <td class="num">${Math.round(state.scale[a.id] * 100)}%</td>
+          <td class="num"><input type="number" step="0.01" value="${a.v}" data-id="${a.id}" data-f="v"></td>
+          <td class="num"><input type="number" step="0.1" value="${a.cum}" data-id="${a.id}" data-f="cum"></td>
+          <td class="num"><input type="number" step="1" value="${a.mac}" data-id="${a.id}" data-f="mac"></td>
+          <td class="small">${a.assume}</td>
+        </tr>`).join("");
+      tb.querySelectorAll("input, select").forEach(el => el.addEventListener("change", () => {
+        const a = B.actions.find(z => z.id === el.dataset.id);
+        a[el.dataset.f] = el.dataset.f === "cls" ? el.value : parseFloat(el.value) || 0;
+        rebuildProfiles();
+        if (el.dataset.f === "cls") renderControls(), syncSliders();
+        update();
+        toast(`Updated ${a.id} ${a.name}. Charts recalculated.`);
+      }));
+    }
+
+    document.getElementById("reset-inputs").addEventListener("click", () => {
+      ORIGINAL.forEach(o => Object.assign(B.actions.find(a => a.id === o.id), o));
+      rebuildProfiles(); renderControls(); syncSliders(); renderInputs(); update();
+      toast("Inputs reset to 2019 Roadmap values.");
+    });
+
+    document.getElementById("export-csv").addEventListener("click", () => {
+      const rows = [["id", "action", "category", "rfp_class", "ambition_pct", "kt_2050", "kt_2020_2050", "usd_per_t", "assumption_2019"]];
+      B.actions.forEach(a => rows.push([a.id, a.name, B.categories[a.cat].name, B.classes[a.cls].short, Math.round(state.scale[a.id] * 100), a.v, a.cum, a.mac, a.assume]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "banff-scenario-inputs.csv";
+      link.click();
+    });
+
+    function update() {
+      const r = compute();
+      renderKpis(r);
+      renderWedge(r);
+      if (!document.querySelector('[data-panel="mac"]').classList.contains("hidden")) renderMac();
+      const ambCells = document.querySelectorAll("#inputs-table tbody tr td:nth-child(4)");
+      ambCells.forEach((td, i) => td.textContent = Math.round(state.scale[B.actions[i].id] * 100) + "%");
+    }
+
+    renderControls();
+    renderInputs();
+    update();
+  })();
+  </script>
+</body>
+</html>

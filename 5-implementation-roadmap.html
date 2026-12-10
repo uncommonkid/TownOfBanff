@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Implementation &amp; Funding Roadmap – 2027 Climate Action Plan (concept)</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .gantt { font-size: 0.8rem; }
+    .g-row { display: grid; grid-template-columns: 260px 1fr; align-items: center; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+    .g-row:hover { background: #fcf8f8; }
+    .g-row.sel { background: var(--burgundy-light); }
+    .g-row.head { cursor: default; background: #fafafa; font-weight: 700; color: var(--grey); font-size: 0.72rem; }
+    .g-row.head:hover { background: #fafafa; }
+    .g-label { padding: 7px 10px; font-weight: 700; }
+    .g-label small { display: block; font-weight: 400; color: var(--grey); }
+    .g-track { position: relative; height: 34px; }
+    .g-years { display: grid; height: 100%; }
+    .g-years span { border-left: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: center; }
+    .g-bar { position: absolute; top: 8px; height: 18px; border-radius: 4px; display: flex; align-items: center; padding: 0 6px; color: #fff; font-size: 0.68rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+    .g-bar.phase2 { opacity: 0.55; }
+    .g-ms { position: absolute; top: 9px; width: 14px; height: 14px; transform: rotate(45deg); background: var(--gold); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--gold); }
+    .legend-inline { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.78rem; }
+    .legend-inline i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+    .rd { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+    .rd.h { background: var(--green); } .rd.m { background: var(--gold); } .rd.l { background: var(--rust); }
+    .sens-row { display: grid; grid-template-columns: 1fr 60px; gap: 8px; align-items: center; font-size: 0.86rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="site-header" data-page="roadmap"></div>
+
+  <main class="page">
+    <div class="page-intro">
+      <div>
+        <span class="rfp-tag">RFP 2.4 · Phase 4 – Economic analysis &amp; implementation strategies</span>
+        <h1>Implementation &amp; Funding Roadmap</h1>
+        <p class="lede">What it will take to deliver the selected pathway: what each action costs and saves, who leads, when it happens, how it could be funded,
+          and whether the Town and community have the capacity to deliver it.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-sidebar">
+      <section class="card">
+        <h3>Stress-test the 2019 financial case</h3>
+        <p class="small muted">The 2019 Roadmap reported a net present value of +$197M, but most of the savings came from avoided carbon pricing.
+          Adjust these assumptions to see how robust the case is.</p>
+        <div class="btn-group mb-0" id="presets">
+          <button class="btn small active" data-c="100" data-k="0">2019 assumptions</button>
+          <button class="btn small" data-c="0" data-k="0">No carbon price</button>
+          <button class="btn small" data-c="0" data-k="30">No carbon price + 30% capital</button>
+        </div>
+        <div class="mt-2">
+          <div class="sens-row"><span>Carbon price, % of 2019 path</span><span id="c-val">100%</span></div>
+          <input type="range" id="carbon" min="0" max="150" step="5" value="100">
+          <p class="small muted">2019 path: <span id="carbon-note"></span></p>
+        </div>
+        <div>
+          <div class="sens-row"><span>Capital cost change since 2019</span><span id="k-val">+0%</span></div>
+          <input type="range" id="capex" min="-20" max="60" step="5" value="0">
+        </div>
+        <div class="callout small mb-0">Simple scaling of Roadmap Table 10 (2016 $, 3% discount rate). It ignores knock-on effects, such as carbon pricing that still applies to large
+          emitters, so treat it as a sensitivity only. Phase 4 would rebuild these numbers with current carbon pricing, capital costs and Alberta utility rules.</div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Net present value of the full 2019 Roadmap (millions, 2016 $)</h3><span id="npv-badge" class="badge"></span></div>
+        <div class="grid grid-3" id="fin-kpis"></div>
+        <div class="chart-wrap short mt-2"><canvas id="npv"></canvas></div>
+        <p class="source-note"><strong>Source:</strong> Roadmap Table 10. Carbon price credits were $228M of the $197M NPV, so without them the 2019 package is roughly break-even to negative.</p>
+      </section>
+    </div>
+
+    <section class="card mt-2">
+      <div class="card-head">
+        <h3>Implementation timeline 2027–2040</h3>
+        <div class="legend-inline" id="lead-legend"></div>
+      </div>
+      <p class="small muted">Click a row for details. Lighter bars are scale-up phases; diamonds are milestones. <span class="badge illustrative">Illustrative</span></p>
+      <div class="gantt" id="gantt"></div>
+      <div id="detail" class="callout burgundy small mt-2">Select an action to see its lead, budget, staff needs and funding options.</div>
+    </section>
+
+    <div class="grid grid-2 mt-2">
+      <section class="card">
+        <div class="card-head"><h3>Town staff capacity needed (FTE)</h3><span class="badge illustrative">Illustrative</span></div>
+        <div class="chart-wrap short"><canvas id="fte"></canvas></div>
+        <p class="source-note">The Roadmap blueprint repeatedly calls for dedicated staff (e.g. a Municipal Energy Manager, and a staff member for solar incentives).
+          Phase 4 would compare this demand with current capacity.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Implementation readiness</h3><span class="badge illustrative">Illustrative</span></div>
+        <div class="table-scroll" style="max-height:340px;">
+          <table class="data" id="ready">
+            <thead><tr><th>Action</th><th>Town authority</th><th>Funding</th><th>Staff capacity</th><th>Partner readiness</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="legend-inline mt-1"><span><span class="rd h"></span> Ready</span><span><span class="rd m"></span> Partly</span><span><span class="rd l"></span> Gap</span></div>
+      </section>
+    </div>
+
+    <section class="card mt-2">
+      <div class="card-head"><h3>Funding and financing mechanisms</h3><span class="small muted">Examples to confirm in Phase 4; program availability changes often</span></div>
+      <div class="table-scroll" style="max-height:none;">
+        <table class="data">
+          <thead><tr><th>Mechanism</th><th>Type</th><th>Best fit</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>FCM Green Municipal Fund</strong></td><td>Grants, loans</td><td>Feasibility studies, municipal retrofits, district energy</td><td>Funded the 2019 Roadmap (then under MCIP). Check current streams.</td></tr>
+            <tr><td><strong>Clean Energy Improvement Program (Alberta PACE)</strong></td><td>Property-tax financing</td><td>Home and commercial retrofits, heat pumps, solar</td><td>Needs a municipal bylaw. Roadmap recommended adoption.</td></tr>
+            <tr><td><strong>Federal infrastructure and transit funds</strong></td><td>Capital grants, low-cost finance</td><td>Electric buses, intercity transit, district energy</td><td>Programs and names have changed since 2019. Confirm eligibility.</td></tr>
+            <tr><td><strong>Energy service and performance contracts</strong></td><td>Private financing</td><td>Large hotel and institutional retrofits</td><td>Paid from guaranteed savings. Suits large single-owner campuses.</td></tr>
+            <tr><td><strong>Power purchase agreements / buyers' group</strong></td><td>Contract</td><td>Renewable electricity procurement</td><td>Shaped by Alberta market rules. Needs legal review.</td></tr>
+            <tr><td><strong>Green revolving fund / environmental reserve</strong></td><td>Municipal</td><td>Demonstration projects, staff capacity</td><td>Savings recycled into the next project.</td></tr>
+            <tr><td><strong>Tourism and destination partnerships</strong></td><td>Partner contributions</td><td>Visitor transit packages, destination EV charging</td><td>Links climate action to the visitor economy with BLLT.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout info small mb-0"><strong>Alberta market constraints to model (RFP 2.4):</strong> microgeneration regulation limits on system size and export,
+        and wire service provider (FortisAlberta) capacity limits on local solar and cogeneration connections.</div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/chart.umd.min.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    const B = window.BANFF;
+    document.getElementById("carbon-note").textContent = B.finance.carbonNote;
+
+    // ---------- Financial sensitivity ----------
+    const R = B.finance.rows;
+    let c = 1, k = 0, npvChart;
+    function fin() {
+      const cap = R[0].npv * (1 + k), om = R[1].npv, en = R[2].npv, cb = R[3].npv * c;
+      const total = cap + om + en + cb;
+      const capCum = R[0].cum * (1 + k), totCum = capCum + R[1].cum + R[2].cum + R[3].cum * c;
+      const k3 = (cls, l, v, n) => `<div class="card kpi ${cls}" style="box-shadow:none;background:#fafafa;"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`;
+      document.getElementById("fin-kpis").innerHTML =
+        k3(total >= 0 ? "good" : "bad", "Net present value", B.money(total), "3% discount rate") +
+        k3("olive", "Cumulative net (undiscounted)", B.money(totCum), "2020–2050") +
+        k3("warn", "Carbon credits' share of savings", `${B.fmt(cb / (om + en + cb) * 100)}%`, "of discounted savings");
+      const badge = document.getElementById("npv-badge");
+      badge.textContent = total >= 0 ? "Pays for itself" : "Net cost";
+      badge.className = "badge " + (total >= 0 ? "cls-choice" : "cls-essential");
+      const data = [cap, om, en, cb, total].map(v => v / 1e6);
+      const colors = ["#b14637", "#8b8e69", "#12639d", "#c9a227", total >= 0 ? "#76881d" : "#802c33"];
+      if (!npvChart) {
+        npvChart = new Chart(document.getElementById("npv"), {
+          type: "bar",
+          data: { labels: ["Capital costs", "O&M savings", "Energy savings", "Carbon credits", "Net present value"], datasets: [{ data, backgroundColor: colors }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `$${B.fmt(c.raw, 1)}M` } } },
+            scales: { y: { min: -320, max: 360, title: { display: true, text: "$ millions (NPV)" } } } },
+        });
+      } else {
+        npvChart.data.datasets[0].data = data; npvChart.data.datasets[0].backgroundColor = colors; npvChart.update();
+      }
+      document.getElementById("c-val").textContent = Math.round(c * 100) + "%";
+      document.getElementById("k-val").textContent = (k >= 0 ? "+" : "") + Math.round(k * 100) + "%";
+    }
+    const cs = document.getElementById("carbon"), ks = document.getElementById("capex");
+    cs.addEventListener("input", () => { c = cs.value / 100; clearPreset(); fin(); });
+    ks.addEventListener("input", () => { k = ks.value / 100; clearPreset(); fin(); });
+    function clearPreset() { document.querySelectorAll("#presets .btn").forEach(b => b.classList.remove("active")); }
+    document.querySelectorAll("#presets .btn").forEach(b => b.addEventListener("click", () => {
+      clearPreset(); b.classList.add("active");
+      cs.value = b.dataset.c; ks.value = b.dataset.k; c = cs.value / 100; k = ks.value / 100; fin();
+    }));
+
+    // ---------- Gantt ----------
+    const LEADS = { town: ["Town of Banff", "#802c33"], partner: ["Regional / institutional partner", "#12639d"], private: ["Private sector", "#8b8e69"], senior: ["Needs senior government", "#c9a227"] };
+    document.getElementById("lead-legend").innerHTML = Object.values(LEADS).map(l => `<span><i style="background:${l[1]}"></i>${l[0]}</span>`).join("") + `<span><i style="background:var(--gold);transform:rotate(45deg);"></i>Milestone</span>`;
+    const Y0 = 2027, Y1 = 2040, N = Y1 - Y0 + 1;
+    const rows = [
+      { n: "Plan adoption & annual reporting", a: "–", lead: "town", s: 2027, e: 2028, s2: 2028, e2: 2040, ms: [2028, 2030, 2032, 2034], fte: 0.5, budget: "Staff time", fund: "Operating budget", note: "Inventory refresh every two years using the handed-over model." },
+      { n: "Municipal building retrofits", a: "5", lead: "town", s: 2028, e: 2032, fte: 1.0, budget: "~$5M over 30 years (Roadmap)", fund: "FCM GMF, environmental reserve", note: "Needs a dedicated Municipal Energy Manager (Roadmap blueprint)." },
+      { n: "Retrofit financing (CEIP/PACE) & navigator", a: "3, 4", lead: "town", s: 2028, e: 2029, s2: 2029, e2: 2040, fte: 1.0, budget: "~$60M each for homes and commercial (community-wide)", fund: "Alberta CEIP, private lenders", note: "Bylaw required; navigator could be delivered with an NGO partner." },
+      { n: "Hotel & commercial retrofit cohorts", a: "4, 6", lead: "private", s: 2028, e: 2031, s2: 2031, e2: 2040, fte: 0.5, budget: "Owner-funded with incentives", fund: "Performance contracts, CEIP", note: "Cohorts timed for shoulder seasons." },
+      { n: "Downtown district energy", a: "10", lead: "town", s: 2028, e: 2030, s2: 2030, e2: 2035, ms: [2030], fte: 0.75, budget: "TBD; feasibility first", fund: "FCM GMF, infrastructure finance", note: "Feasibility and business case by 2030, then a build decision." },
+      { n: "Renewable electricity buyers' group", a: "18–19", lead: "partner", s: 2028, e: 2030, s2: 2030, e2: 2040, ms: [2030], fte: 0.5, budget: "Legal/feasibility ~TBD", fund: "Participant contributions", note: "Must work within Alberta market rules; the Roadmap suggested a feasibility study." },
+      { n: "Solar PV: carport demo & incentives", a: "13a–c", lead: "town", s: 2028, e: 2029, s2: 2029, e2: 2040, fte: 0.5, budget: "Demo ~$1M+ (illustrative)", fund: "Environmental reserve, grants", note: "Constrained by microgeneration rules and FortisAlberta capacity limits." },
+      { n: "Heat pump pilots → incentive", a: "17a–b", lead: "town", s: 2028, e: 2029, s2: 2029, e2: 2038, fte: 0.5, budget: "~$40M community-wide (Roadmap)", fund: "CEIP, federal programs", note: "Cost per tonne was positive in 2019; depends on a cleaner grid." },
+      { n: "Roam fleet electrification", a: "24", lead: "partner", s: 2027, e: 2032, fte: 0.25, budget: "~$10–15M (Roadmap)", fund: "Federal transit funding", note: "Led by Bow Valley Regional Transit Services Commission." },
+      { n: "Transit frequency & intercity coach", a: "21–23", lead: "partner", s: 2028, e: 2033, fte: 0.5, budget: "TBD", fund: "Federal transit, tourism partners", note: "Largest local lever on visitor emissions." },
+      { n: "DC fast charging & destination charging", a: "26a–b", lead: "private", s: 2027, e: 2030, fte: 0.25, budget: "Network-operator funded", fund: "Private, federal EV infrastructure programs", note: "Town role: sites, bylaws, promotion." },
+      { n: "Car-free core / congestion pricing study", a: "29", lead: "senior", s: 2029, e: 2031, ms: [2031], fte: 0.25, budget: "Study ~TBD", fund: "Operating budget", note: "Congestion charges were not allowed under Alberta law in 2019. Confirm current status." },
+      { n: "Regional biogas feasibility → build", a: "8", lead: "partner", s: 2028, e: 2029, s2: 2030, e2: 2033, ms: [2029], fte: 0.25, budget: "Feasibility ~$180K (illustrative)", fund: "FCM GMF, regional partners", note: "Needs a Bow Valley partnership." },
+    ];
+
+    function gantt() {
+      const cols = `repeat(${N}, 1fr)`;
+      const pos = (y) => ((y - Y0) / N) * 100;
+      let html = `<div class="g-row head"><div class="g-label">Action</div><div class="g-track"><div class="g-years" style="grid-template-columns:${cols}">${Array.from({ length: N }, (_, i) => `<span>${Y0 + i}</span>`).join("")}</div></div></div>`;
+      rows.forEach((r, i) => {
+        const col = LEADS[r.lead][1];
+        html += `<div class="g-row" data-i="${i}"><div class="g-label">${r.n}<small>Action ${r.a}</small></div><div class="g-track">
+          <div class="g-years" style="grid-template-columns:${cols}">${Array.from({ length: N }, () => `<span></span>`).join("")}</div>
+          <div class="g-bar" style="left:${pos(r.s)}%;width:${pos(r.e + 1) - pos(r.s)}%;background:${col}">${r.s2 ? "Design / launch" : ""}</div>
+          ${r.s2 ? `<div class="g-bar phase2" style="left:${pos(r.s2)}%;width:${pos(Math.min(r.e2, Y1) + 1) - pos(r.s2)}%;background:${col}">Scale up</div>` : ""}
+          ${(r.ms || []).map(m => `<div class="g-ms" style="left:calc(${pos(m + 0.5)}% - 7px)"></div>`).join("")}
+        </div></div>`;
+      });
+      const g = document.getElementById("gantt");
+      g.innerHTML = html;
+      g.querySelectorAll(".g-row[data-i]").forEach(el => el.addEventListener("click", () => {
+        g.querySelectorAll(".g-row").forEach(x => x.classList.remove("sel")); el.classList.add("sel");
+        const r = rows[+el.dataset.i];
+        document.getElementById("detail").innerHTML = `<strong>${r.n}</strong> (Action ${r.a}) · Lead: ${LEADS[r.lead][0]}<br>
+          <strong>Budget:</strong> ${r.budget} · <strong>Town staff:</strong> ~${r.fte} FTE · <strong>Possible funding:</strong> ${r.fund}<br><span>${r.note}</span>`;
+      }));
+    }
+
+    function fte() {
+      const years = Array.from({ length: N }, (_, i) => Y0 + i);
+      const groups = Object.keys(LEADS);
+      const ds = groups.map(gk => ({
+        label: LEADS[gk][0], backgroundColor: LEADS[gk][1],
+        data: years.map(y => rows.filter(r => r.lead === gk && ((y >= r.s && y <= r.e) || (r.s2 && y >= r.s2 && y <= r.e2)))
+          .reduce((s, r) => s + (r.lead === "town" ? r.fte : r.fte * 0.5) * ((r.s2 && y >= r.s2) ? 0.6 : 1), 0)),
+      }));
+      new Chart(document.getElementById("fte"), {
+        type: "bar", data: { labels: years, datasets: ds },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: "Town FTE" } } },
+          plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${B.fmt(c.raw, 2)} FTE` } } } },
+      });
+    }
+
+    function ready() {
+      const d = (x) => `<span class="rd ${x}"></span>`;
+      const r = [
+        ["Municipal retrofits", "h", "m", "l", "h"], ["Retrofit financing (CEIP)", "h", "m", "m", "m"], ["District energy", "m", "l", "l", "m"],
+        ["Renewable electricity buyers' group", "l", "m", "l", "m"], ["Solar PV", "m", "m", "m", "h"], ["Heat pumps", "m", "l", "m", "m"],
+        ["Transit & intercity coach", "m", "m", "m", "m"], ["EV charging", "m", "h", "h", "h"], ["Car-free core", "l", "m", "m", "l"], ["Regional biogas", "l", "l", "l", "m"],
+      ];
+      document.querySelector("#ready tbody").innerHTML = r.map(x => `<tr><td><strong>${x[0]}</strong></td>${x.slice(1).map(v => `<td>${d(v)}</td>`).join("")}</tr>`).join("");
+    }
+
+    fin(); gantt(); fte(); ready();
+  })();
+  </script>
+</body>
+</html>

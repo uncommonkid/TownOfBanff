@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Inventory &amp; Progress Dashboard – 2027 Climate Action Plan (concept)</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .map-img { width: 100%; border-radius: 6px; border: 1px solid #eee; display: block; }
+    .driver { border-left: 4px solid var(--line); padding: 8px 12px; margin-bottom: 8px; background: #fafafa; border-radius: 0 6px 6px 0; font-size: 0.86rem; }
+    .driver.macro { border-left-color: var(--grey); }
+    .driver.local { border-left-color: var(--green); }
+    .driver.growth { border-left-color: var(--rust); }
+    .driver b { display: block; }
+    .eff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .eff { background: #fafafa; border-radius: 6px; padding: 12px; }
+    .eff .v { font-size: 1.4rem; font-weight: 800; }
+    .eff .l { font-size: 0.78rem; color: var(--grey); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    .eff .c { font-size: 0.78rem; }
+    .status-tbd { color: var(--rust); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="site-header" data-page="inventory"></div>
+
+  <main class="page">
+    <div class="page-intro">
+      <div>
+        <span class="rfp-tag">RFP 2.1 · Phase 1 – Inventory update &amp; baseline reconciliation</span>
+        <h1>Inventory &amp; Progress Dashboard</h1>
+        <p class="lede">A like-for-like comparison of the 2016 baseline and a new 2026 community inventory (GPC BASIC, same study boundary),
+          with a clear story of <em>why</em> emissions changed: what came from provincial and national trends, and what came from Banff's own actions.</p>
+      </div>
+      <div class="card" style="max-width:360px;">
+        <h4>View</h4>
+        <div class="seg" id="view">
+          <button data-v="2016">2016 baseline</button>
+          <button data-v="2026">2026 inventory</button>
+          <button data-v="compare" class="active">Compare</button>
+        </div>
+        <p class="small muted mt-1 mb-0">2016 values: Roadmap Appendix 2. <span class="badge illustrative">2026 values illustrative</span></p>
+      </div>
+    </div>
+
+    <div class="callout small"><strong>Placeholder data:</strong> the 2026 inventory is the main Phase 1 deliverable. All 2026 figures and the change breakdown
+      on this page are invented to show how the dashboard would work and must not be quoted.</div>
+
+    <div class="grid grid-4" id="kpis"></div>
+
+    <div class="grid grid-2 mt-2">
+      <section class="card">
+        <div class="card-head"><h3>Emissions by sector (t CO₂e)</h3><span class="small muted">Click a sector for the story behind it</span></div>
+        <div class="chart-wrap"><canvas id="sectors"></canvas></div>
+        <div id="sector-story" class="callout info small">Select a sector bar to see the drivers of change.</div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>What changed between 2016 and 2026?</h3><span class="badge illustrative">Illustrative</span></div>
+        <div class="chart-wrap"><canvas id="waterfall"></canvas></div>
+        <p class="source-note">This breakdown separates <strong>macro trends</strong> (grey) from <strong>Banff-specific actions</strong> (green) and
+          <strong>growth pressures</strong> (red), as RFP 2.1 asks for. Values are placeholders.</p>
+      </section>
+    </div>
+
+    <div class="grid grid-3 mt-2">
+      <section class="card">
+        <div class="card-head"><h3>2016 emissions by fuel</h3><span class="badge source">Roadmap App. 2</span></div>
+        <div class="chart-wrap short"><canvas id="fuels"></canvas></div>
+        <p class="source-note">Visitor gasoline alone was 48% of 2016 emissions; local electricity was 22% when Alberta's grid was 942 g/kWh.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Emissions efficiency KPIs</h3><span class="rfp-tag" style="margin:0;">New in 2027</span></div>
+        <div class="eff-grid" id="eff"></div>
+        <p class="source-note">Per tourism dollar needs data from Banff &amp; Lake Louise Tourism and local businesses (RFP 2.1). Visitor numbers differ between
+          the Roadmap (5.26M) and the RFP (4.5M), so the per-visitor figure depends on how definitions are reconciled.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Study boundary (unchanged)</h3><span class="badge source">Roadmap Fig. 3</span></div>
+        <img class="map-img" src="assets/study-area.jpg" alt="Roadmap study boundary map showing town boundary and wider project boundary">
+        <p class="source-note">Includes outlying commercial areas and Parks Canada sites tied to Town infrastructure, behind the Banff Ave and Norquay Rd traffic counters.</p>
+      </section>
+    </div>
+
+    <div class="grid grid-2 mt-2">
+      <section class="card">
+        <div class="card-head"><h3>Key input metrics, 2016 vs 2026</h3><span class="small muted">Reconciliation tracker</span></div>
+        <div class="table-scroll" style="max-height:none;">
+          <table class="data" id="metrics">
+            <thead><tr><th>Metric</th><th class="num">2016</th><th class="num">2026</th><th>Source / status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>Narrative drivers to document</h3><span class="small muted">From RFP 2.1</span></div>
+        <div class="driver growth"><b>COVID-19 pandemic</b>Sharp 2020–21 drop in visitation and fuel sales. Shown as context so the 2026 result isn't confused with a pandemic dip.</div>
+        <div class="driver growth"><b>Commercial buildout near the floor-space cap</b>Commercial floor area approaching the legislated maximum (Roadmap assumed 343,276 m² by 2050).</div>
+        <div class="driver local"><b>Visitor Pay Parking &amp; intercept parking</b>Shift of day-visitor parking to the edge of town; to be tested with traffic-counter and parking data.</div>
+        <div class="driver local"><b>Roam Transit &amp; commercial shuttles</b>Growth in service and ridership since 2019, plus new commercial transit services.</div>
+        <div class="driver macro"><b>Day vs overnight visitation</b>Changing mix of day and multi-day visitors, with nearby markets like Canmore growing in importance.</div>
+        <div class="driver macro"><b>Alberta grid &amp; vehicle fleet</b>Coal phase-out and EV adoption, separated from local action as the RFP requires.</div>
+        <div class="callout info small mb-0"><strong>Air travel (reference only):</strong> excluded from GPC BASIC. A separate estimate of air-travel emissions linked to Banff's visitation would be shown
+          here for context, using visitor origin data from BLLT. <span class="status-tbd">To be estimated in Phase 1.</span></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/chart.umd.min.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    const B = window.BANFF;
+    // ILLUSTRATIVE 2026 placeholder values (t CO2e)
+    const ill2026 = { visitorTransport: 190000, commercial: 82000, residential: 31000, localTransport: 25500, waste: 14500, institutional: 8200, fugitive: 6900, municipal: 3300, cogen: 0 };
+    const sectors = B.sectors.filter(s => s.key !== "cogen");
+    const tot16 = sectors.reduce((s, x) => s + x.y2016, 0);
+    const tot26 = sectors.reduce((s, x) => s + ill2026[x.key], 0);
+    let view = "compare";
+
+    const stories = {
+      visitorTransport: "Largest source (51% in 2016). Drivers to explain: vehicle efficiency and EV uptake (macro), Visitor Pay Parking, intercept lots and Roam/shuttle growth (local), and day vs overnight visitation shifts. Method: induced-activity approach with 50% of trip emissions allocated to Banff, consistent with 2016.",
+      commercial: "Second largest (25%). Grid decarbonisation lowers electricity emissions regardless of local action; floor area grows toward the cap. Local factors: retrofits, cogeneration at Fenlands, solar PV, Environmental Rebate Program.",
+      residential: "Population growth adds demand; warmer winters and a cleaner grid lower it. Local factors: solar PV incentive uptake, retrofits, heat pumps.",
+      localTransport: "Resident vehicles and commercial fleets. Strong active-transport baseline (49% of trips). Town fleet EVs and charging (e.g. Bear Street Parkade Level 2 chargers).",
+      waste: "Scales with population and visitation. Waste diversion progress under the Zero Waste Action Plan.",
+      institutional: "Banff Centre, schools and other institutions. Mostly driven by the grid factor and any campus energy projects.",
+      fugitive: "Upstream natural gas system losses; follows natural gas consumption.",
+      municipal: "Town buildings. Includes renewable energy credits, municipal solar (328 kW in 2019), retrofits and the wood-waste boiler.",
+    };
+
+    function kpis() {
+      const k = (cls, l, v, n) => `<div class="card kpi ${cls}"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`;
+      const pct = (tot26 / tot16 - 1) * 100;
+      document.getElementById("kpis").innerHTML =
+        k("", "2016 community emissions", `${B.fmt(tot16 / 1000, 0)} <small>kt CO₂e</small>`, "GPC BASIC · Roadmap Appendix 2") +
+        k("olive", "2026 community emissions", `${B.fmt(tot26 / 1000, 0)} <small>kt</small>`, `<span class="badge illustrative">Illustrative</span> same boundary and scope`) +
+        k(pct < 0 ? "good" : "bad", "Change since 2016", `${pct < 0 ? "−" : "+"}${B.fmt(Math.abs(pct), 0)}<small>%</small>`, `30% target by 2030 needs ≤ ${B.fmt(tot16 * 0.7 / 1000)} kt`) +
+        k("warn", "Share from Banff-specific actions", `~27<small>%</small>`, `<span class="badge illustrative">Illustrative</span> of the net 2016–2026 change`);
+    }
+
+    let sectorChart;
+    function sectorBars() {
+      const labels = sectors.map(s => s.name);
+      const ds = [];
+      if (view !== "2026") ds.push({ label: "2016 (Roadmap)", data: sectors.map(s => s.y2016), backgroundColor: "#802c33" });
+      if (view !== "2016") ds.push({ label: "2026 (illustrative)", data: sectors.map(s => ill2026[s.key]), backgroundColor: "rgba(139,142,105,0.9)", borderColor: "#8b8e69", borderWidth: 1 });
+      const cfg = {
+        type: "bar",
+        data: { labels, datasets: ds },
+        options: {
+          indexAxis: "y", responsive: true, maintainAspectRatio: false,
+          scales: { x: { ticks: { callback: v => B.fmt(v / 1000) + "k" } } },
+          plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${B.fmt(c.raw)} t` } } },
+          onClick: (e, els) => {
+            if (!els.length) return;
+            const s = sectors[els[0].index];
+            const d = ill2026[s.key] - s.y2016;
+            document.getElementById("sector-story").innerHTML = `<strong>${s.name}</strong>: ${B.fmt(s.y2016)} t (2016) → ${B.fmt(ill2026[s.key])} t (2026, illustrative), ${d < 0 ? "" : "+"}${B.fmt(d / s.y2016 * 100)}%.<br>${stories[s.key]}`;
+          },
+        },
+      };
+      if (sectorChart) sectorChart.destroy();
+      sectorChart = new Chart(document.getElementById("sectors"), cfg);
+    }
+
+    function waterfall() {
+      const steps = [
+        { l: "2016 baseline", v: tot16 / 1000, t: "total" },
+        { l: "Population & visitation growth", v: 14, t: "growth" },
+        { l: "Commercial buildout", v: 3, t: "growth" },
+        { l: "Alberta grid decarbonisation", v: -42, t: "macro" },
+        { l: "Vehicle efficiency & EV market", v: -18, t: "macro" },
+        { l: "Warmer winters", v: -3, t: "macro" },
+        { l: "Transit, VPP & intercept parking", v: -9, t: "local" },
+        { l: "Retrofits & cogeneration", v: -4, t: "local" },
+        { l: "Local solar PV", v: -2.5, t: "local" },
+        { l: "Waste diversion", v: -1.5, t: "local" },
+      ];
+      const sumSteps = steps.slice(1).reduce((s, x) => s + x.v, 0);
+      steps.push({ l: "Other / unexplained", v: tot26 / 1000 - tot16 / 1000 - sumSteps, t: "macro" });
+      steps.push({ l: "2026 (illustrative)", v: tot26 / 1000, t: "total" });
+      let run = 0;
+      const data = steps.map(s => {
+        if (s.t === "total") { run = s.v; return [0, s.v]; }
+        const a = run; run += s.v; return [a, run];
+      });
+      const col = { total: "#443f3b", growth: "#b14637", macro: "#a9a9a9", local: "#76881d" };
+      new Chart(document.getElementById("waterfall"), {
+        type: "bar",
+        data: { labels: steps.map(s => s.l), datasets: [{ data, backgroundColor: steps.map(s => col[s.t]), borderSkipped: false }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { min: 300, max: 450, title: { display: true, text: "kt CO₂e" } }, x: { ticks: { autoSkip: false, maxRotation: 60, minRotation: 40, font: { size: 10 } } } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => { const s = steps[c.dataIndex]; return s.t === "total" ? `${B.fmt(s.v, 1)} kt` : `${s.v > 0 ? "+" : ""}${B.fmt(s.v, 1)} kt`; } } },
+          },
+        },
+      });
+    }
+
+    function fuels() {
+      new Chart(document.getElementById("fuels"), {
+        type: "doughnut",
+        data: { labels: B.fuels2016.map(f => f.name), datasets: [{ data: B.fuels2016.map(f => f.value), backgroundColor: B.fuels2016.map(f => f.color), borderWidth: 1 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "55%",
+          plugins: { legend: { position: "right", labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: c => `${c.label}: ${B.fmt(c.raw)} t (${B.fmt(c.raw / tot16 * 100, 1)}%)` } } },
+        },
+      });
+    }
+
+    function efficiency() {
+      const C = B.context;
+      const items = [
+        { l: "Per resident", a: `${B.fmt(tot16 / C.pop2016, 1)} t`, b: `${B.fmt(tot26 / C.popRfp, 1)} t`, n: "National average 19.5 t (2016)" },
+        { l: "Per visit", a: `${B.fmt(tot16 / C.visitors2016 * 1000)} kg`, b: `${B.fmt(tot26 / C.visitorsRfp * 1000)} kg`, n: "Visitor definition to reconcile" },
+        { l: "Per visitor-adjusted capita", a: `${B.fmt(tot16 / C.visitorAdjPop2016, 1)} t`, b: "TBD", n: "Residents + average daily visitors" },
+        { l: "Per $ tourism spend", a: "n/a", b: "TBD", n: "Needs BLLT and business data" },
+      ];
+      document.getElementById("eff").innerHTML = items.map(i => `
+        <div class="eff"><div class="l">${i.l}</div><div class="v">${i.a}</div>
+        <div class="c">2026: <strong>${i.b}</strong> <span class="badge illustrative">Illus.</span></div><div class="c muted">${i.n}</div></div>`).join("");
+    }
+
+    function metrics() {
+      const rows = [
+        ["Permanent population", "9,511", "~10,000", "Roadmap p. viii / RFP 1.1 (approx.)"],
+        ["Annual visitors", "5.26M", "4.5M", "Roadmap visitor model / RFP 1.1: <span class='status-tbd'>definitions differ</span>"],
+        ["Day vs multi-day visitors", "1.99M / 3.26M", "TBD", "Roadmap Fig. 6 · BLLT data needed"],
+        ["Residential floor area", "578,229 m²", "TBD", "Roadmap Table 3 · Town assessment data"],
+        ["Commercial / hospitality floor area", "333,456 m²", "Near cap", "Cap ~343,276 m² (Roadmap Table 3)"],
+        ["Total community energy", "5.16M GJ", "TBD", "ATCO, FortisAlberta, fuel sales data"],
+        ["Installed solar PV", "844 kW (2019)", "TBD", "Town solar incentive records"],
+        ["Roam Transit ridership", "TBD", "TBD", "Bow Valley Regional Transit Services Commission"],
+        ["Public EV charging ports", "TBD", "TBD", "Town and network operators"],
+        ["Waste diversion rate", "TBD", "TBD", "Roadmap assumed 70% by 2028"],
+        ["Alberta grid emissions factor", "942 g/kWh", "TBD", "Roadmap Fig. 12 · National Inventory Report"],
+      ];
+      document.querySelector("#metrics tbody").innerHTML = rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="small">${r[3]}</td></tr>`).join("");
+    }
+
+    document.querySelectorAll("#view button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#view button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      view = b.dataset.v;
+      sectorBars();
+    }));
+
+    kpis(); sectorBars(); waterfall(); fuels(); efficiency(); metrics();
+  })();
+  </script>
+</body>
+</html>

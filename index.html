@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>2027 Climate Action Plan – Concept Mock-ups</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .hero {
+      background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-dark) 60%, var(--charcoal) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 34px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero h1 { color: #fff; font-size: 2.1rem; max-width: 760px; }
+    .hero p { max-width: 760px; font-size: 1.05rem; opacity: 0.95; }
+    .hero svg.mtn { position: absolute; right: 0; bottom: 0; width: 520px; opacity: 0.18; }
+    .hero-stats { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 18px; position: relative; }
+    .hero-stats div { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; }
+    .hero-stats strong { display: block; font-size: 1.7rem; letter-spacing: 0; text-transform: none; opacity: 1; }
+    .mock-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform 0.15s, box-shadow 0.15s; border-top: 5px solid var(--burgundy); }
+    .mock-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); color: inherit; }
+    .mock-card .num { font-size: 0.75rem; font-weight: 800; color: var(--burgundy); text-transform: uppercase; letter-spacing: 0.06em; }
+    .mock-card h3 { margin: 6px 0 8px; font-size: 1.2rem; }
+    .mock-card ul { padding-left: 18px; margin: 6px 0 12px; font-size: 0.88rem; }
+    .mock-card .go { margin-top: auto; font-weight: 800; color: var(--burgundy); font-size: 0.9rem; }
+    .phase-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 8px; }
+    .phase-flow div { padding: 12px 14px; background: #fff; border-right: 2px solid var(--bg); font-size: 0.85rem; }
+    .phase-flow div:first-child { border-radius: 8px 0 0 8px; }
+    .phase-flow div:last-child { border-radius: 0 8px 8px 0; border-right: 0; }
+    .phase-flow b { display: block; color: var(--burgundy); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    @media (max-width: 900px) { .phase-flow { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="site-header" data-page="home"></div>
+
+  <main class="page">
+    <section class="hero">
+      <svg class="mtn" viewBox="0 0 520 220" aria-hidden="true">
+        <path d="M0 220 L110 70 L160 130 L250 20 L330 120 L380 80 L520 220 Z" fill="#fff"/>
+        <path d="M250 20 L275 52 L262 50 L250 62 L238 48 L226 52 Z" fill="#802c33"/>
+      </svg>
+      <span class="rfp-tag" style="background:rgba(255,255,255,0.15);color:#fff;">Proposal concept · RFP AB-2026-07559</span>
+      <h1>From Roadmap to action: an open, community-ready Climate Action Plan</h1>
+      <p>These interactive mock-ups illustrate how the 2027 update could turn technical modelling into
+        a transparent "menu of options", support meaningful engagement with residents and businesses,
+        and leave Town staff with tools they can maintain themselves.</p>
+      <div class="hero-stats">
+        <div><strong>425 kt</strong>CO₂e in 2016 (baseline)</div>
+        <div><strong>51%</strong>from visitor transportation</div>
+        <div><strong>30 actions</strong>in the 2019 Roadmap</div>
+        <div><strong>−80%</strong>target by 2050</div>
+      </div>
+    </section>
+
+    <h2 class="mt-3">The five mock-ups</h2>
+    <p class="muted">Each is linked to a specific RFP requirement. Click any card to open it.</p>
+    <div class="grid grid-3">
+      <a class="card mock-card" href="2-inventory-dashboard.html">
+        <span class="num">Phase 1 · Inventory update &amp; reconciliation</span>
+        <h3>Inventory &amp; Progress Dashboard</h3>
+        <ul>
+          <li>2016 vs 2026 emissions by sector and fuel (GPC BASIC)</li>
+          <li>Separates macro trends from Banff-specific actions</li>
+          <li>New "emissions efficiency" KPIs per resident, visitor and tourism dollar</li>
+        </ul>
+        <span class="go">Open dashboard →</span>
+      </a>
+      <a class="card mock-card" href="1-scenario-explorer.html">
+        <span class="num">Phase 2 · Pathways &amp; scenario modelling</span>
+        <h3>Scenario Explorer</h3>
+        <ul>
+          <li>Interactive wedge chart and cost-per-tonne curve</li>
+          <li>Actions sorted into the RFP's three classes</li>
+          <li>Editable inputs that staff can update after the project</li>
+        </ul>
+        <span class="go">Open explorer →</span>
+      </a>
+      <a class="card mock-card" href="4-engagement.html">
+        <span class="num">Phase 3 · Public &amp; stakeholder engagement</span>
+        <h3>"Have Your Say" Engagement Tool</h3>
+        <ul>
+          <li>Clearly separates <em>inform</em> steps from <em>consult</em> steps</li>
+          <li>Residents and businesses weigh the optional pathways</li>
+          <li>Collects new ideas and feedback on existing initiatives</li>
+        </ul>
+        <span class="go">Open engagement tool →</span>
+      </a>
+      <a class="card mock-card" href="3-action-database.html">
+        <span class="num">Phase 3 · Action &amp; collaboration frameworks</span>
+        <h3>Community Action Database</h3>
+        <ul>
+          <li>Whistler-style hub of actionable opportunities</li>
+          <li>Connects local actors, funding needs and partner matches</li>
+          <li>Teton-style partnership framework</li>
+        </ul>
+        <span class="go">Open database →</span>
+      </a>
+      <a class="card mock-card" href="5-implementation-roadmap.html">
+        <span class="num">Phase 4 · Economics &amp; implementation</span>
+        <h3>Implementation &amp; Funding Roadmap</h3>
+        <ul>
+          <li>Timeline of actions, leads and capacity needs</li>
+          <li>Carbon-price sensitivity on the 2019 financial case</li>
+          <li>Funding mechanism and readiness overview</li>
+        </ul>
+        <span class="go">Open roadmap →</span>
+      </a>
+      <div class="card" style="border-top:5px solid var(--olive);">
+        <span class="num" style="font-size:0.75rem;font-weight:800;color:var(--olive);text-transform:uppercase;letter-spacing:0.06em;">About the data</span>
+        <h3 style="margin:6px 0 8px;">Read before reviewing</h3>
+        <p class="small">2016 and 2050 values come from the Town's 2019 <em>Renewable Energy Transition Roadmap</em>; sources are cited on each page.</p>
+        <p class="small">Anything for 2026 or later carries an <span class="badge illustrative">Illustrative</span> tag. Those values are placeholders to show how the tools would work, <strong>not</strong> findings.</p>
+        <p class="small mb-0">The interactive scenario maths is deliberately simplified for demonstration. The real model would capture interactions between actions.</p>
+      </div>
+    </div>
+
+    <h2 class="mt-3">How the tools connect across the project</h2>
+    <div class="phase-flow">
+      <div><b>Phase 1</b>Inventory dashboard establishes the 2026 baseline and tells the "what changed since 2016" story.</div>
+      <div><b>Phase 2</b>Scenario Explorer turns the model into a menu of options in three classes.</div>
+      <div><b>Phase 3</b>Engagement tool and Action Database put those options in front of the community.</div>
+      <div><b>Phase 4</b>Implementation roadmap costs the selected pathway and hands it to staff.</div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/data.js"></script>
+  <script src="assets/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Have Your Say – 2027 Climate Action Plan (concept)</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .stepper { display: flex; gap: 0; margin-bottom: 18px; background: #fff; border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
+    .stepper button { flex: 1; font-family: inherit; border: 0; background: #fff; padding: 10px 8px; font-size: 0.78rem; font-weight: 700; color: var(--grey); cursor: pointer; border-bottom: 4px solid #eee; text-align: center; }
+    .stepper button .n { display: block; font-size: 1rem; }
+    .stepper button.done { color: var(--green); border-bottom-color: var(--green); }
+    .stepper button.active { color: var(--burgundy); border-bottom-color: var(--burgundy); background: var(--burgundy-light); }
+    @media (max-width: 800px) { .stepper button .t { display: none; } }
+    .step { display: none; }
+    .step.active { display: block; }
+    .mode-banner { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem; }
+    .mode-banner.inform { background: #e7eef5; color: #0d4a75; }
+    .mode-banner.consult { background: #e9f0d8; color: #3d470c; }
+    .mode-banner .tag { font-weight: 800; font-size: 0.75rem; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 4px; background: #fff; white-space: nowrap; }
+    .opt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .opt { border: 2px solid var(--line); border-radius: 8px; padding: 12px; cursor: pointer; background: #fff; font-size: 0.88rem; font-family: inherit; text-align: left; color: var(--charcoal); }
+    .opt:hover { border-color: var(--olive); }
+    .opt.sel { border-color: var(--burgundy); background: var(--burgundy-light); }
+    .opt b { display: block; margin-bottom: 2px; }
+    .fact { background: #fafafa; border-radius: 8px; padding: 14px; border-left: 4px solid var(--burgundy); }
+    .fact .big { font-size: 1.8rem; font-weight: 800; color: var(--burgundy); line-height: 1; }
+    .trend { display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eee; }
+    .trend .ic { width: 44px; height: 44px; border-radius: 50%; background: #ececec; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .ess { border: 1px solid #eee; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: #fff; }
+    .ess h3 { margin-bottom: 2px; }
+    .choice { display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+    @media (max-width: 800px) { .choice { grid-template-columns: 1fr; } }
+    .choice .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .choice .tags span { font-size: 0.7rem; background: #f3f3f0; padding: 1px 7px; border-radius: 4px; }
+    .prio { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .prio button { flex: 1; font-family: inherit; border: 0; background: #fff; padding: 8px 4px; font-size: 0.78rem; font-weight: 700; cursor: pointer; color: var(--charcoal); }
+    .prio button + button { border-left: 1px solid var(--line); }
+    .prio button.sel[data-w="0"] { background: #ececec; }
+    .prio button.sel[data-w="0.5"] { background: #fef3c7; }
+    .prio button.sel[data-w="1"] { background: var(--green); color: #fff; }
+    .meter-card { position: sticky; top: 12px; }
+    .meter { height: 26px; background: #eee; border-radius: 6px; position: relative; overflow: visible; margin: 10px 0 26px; }
+    .meter .fill { height: 100%; border-radius: 6px; transition: width 0.3s; }
+    .meter .tick { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--charcoal); }
+    .meter .tick span { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; white-space: nowrap; font-weight: 700; }
+    .rate { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+    .stars button { font-size: 1.3rem; background: none; border: 0; cursor: pointer; color: #ccc; padding: 0 2px; }
+    .stars button.on { color: var(--gold); }
+    .nav-row { display: flex; justify-content: space-between; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div id="site-header" data-page="engage"></div>
+
+  <main class="page">
+    <div class="page-intro">
+      <div>
+        <span class="rfp-tag">RFP 2.3 · Phase 3 – Collaborative public &amp; stakeholder engagement</span>
+        <h1>Have Your Say: Banff's Climate Action Plan</h1>
+        <p class="lede">An online engagement journey of about 10 minutes for residents, businesses and workers. Every step is labelled so people know whether
+          we are <strong>sharing information</strong> or <strong>asking for input that will change the plan</strong>.</p>
+      </div>
+      <div class="card small" style="max-width:340px;">
+        <h4>Why the labels matter</h4>
+        <p class="mb-0">The evaluation criteria reward "clearly distinguishing between consultation steps that will result in plan changes, and inform/education steps."
+          The same labels would be used at pop-ups, workshops and business sessions held outside the summer peak.</p>
+      </div>
+    </div>
+
+    <nav class="stepper" id="stepper"></nav>
+
+    <!-- Step 1 -->
+    <section class="step card" data-step="0">
+      <div class="mode-banner consult"><span class="tag">ABOUT YOU</span>Helps us check we're hearing from a representative mix of the community.</div>
+      <h2>Tell us a little about yourself</h2>
+      <p class="muted">Choose all that apply.</p>
+      <div class="opt-grid" id="who">
+        <button class="opt" data-v="resident"><b>Resident</b>I live in Banff</button>
+        <button class="opt" data-v="business"><b>Business owner / manager</b>I run or manage a local business</button>
+        <button class="opt" data-v="worker"><b>Worker / commuter</b>I work in Banff</button>
+        <button class="opt" data-v="org"><b>Organization</b>Institution, NGO or agency</button>
+        <button class="opt" data-v="visitor"><b>Visitor</b>I visit Banff</button>
+      </div>
+      <div class="grid grid-2 mt-2">
+        <div><label>How long have you been connected to Banff?</label>
+          <select><option>Choose…</option><option>Less than 2 years</option><option>2–10 years</option><option>More than 10 years</option></select></div>
+        <div><label>If a business, which sector?</label>
+          <select><option>Not applicable</option><option>Accommodation</option><option>Food &amp; beverage</option><option>Retail</option><option>Tours &amp; attractions</option><option>Other</option></select></div>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step card" data-step="1">
+      <div class="mode-banner inform"><span class="tag">INFORM</span>Background so everyone starts from the same facts. No input is needed here.</div>
+      <h2>Where do Banff's emissions come from?</h2>
+      <div class="grid grid-2">
+        <div class="chart-wrap"><canvas id="src-chart"></canvas></div>
+        <div class="grid" style="gap:10px;">
+          <div class="fact"><div class="big">51%</div>of community emissions in 2016 came from <strong>visitor vehicles</strong> travelling to and around Banff.</div>
+          <div class="fact"><div class="big">25%</div>came from <strong>commercial buildings</strong>: hotels, restaurants and shops heating space and water and using electricity.</div>
+          <div class="fact"><div class="big">45 t</div>per resident, more than double the Canadian average, because Banff hosts millions of visitors with a population of about 10,000.</div>
+          <p class="source-note mb-0">Source: Town of Banff Renewable Energy Transition Roadmap (2019), 2016 inventory. The 2026 inventory update would replace these figures.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step card" data-step="2">
+      <div class="mode-banner inform"><span class="tag">INFORM</span>These changes are mostly driven by markets and other governments. They happen whatever Banff decides.</div>
+      <h2>What's changing anyway</h2>
+      <div id="trends"></div>
+      <div class="callout info mt-2">Even with these trends, the 2019 forecast had Banff only <strong>31% below 2016 by 2050</strong>, well short of the 80% target. Local action closes the gap.
+        <div class="mt-1 flex"><span class="small" style="font-weight:700;">Was this information new to you?</span>
+          <div class="seg" id="newinfo"><button>Mostly new</button><button>Some new</button><button>Already knew</button></div></div></div>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="step card" data-step="3">
+      <div class="mode-banner consult"><span class="tag">CONSULT · HOW</span>These actions are needed to reach the target. We're not asking <em>whether</em>, but your answers will shape <em>how</em> they're delivered.</div>
+      <h2>Essential actions: how should Banff do them?</h2>
+      <p class="muted">Pick up to two approaches for each.</p>
+      <div id="essentials"></div>
+    </section>
+
+    <!-- Step 5 -->
+    <section class="step" data-step="4">
+      <div class="grid grid-sidebar" style="grid-template-columns:minmax(0,1fr) 340px;">
+        <div class="card">
+          <div class="mode-banner consult"><span class="tag">CONSULT · CHOOSE</span>Real choices. Your priorities will directly inform which pathways go into the final plan.</div>
+          <h2>Community choices: what should we prioritize?</h2>
+          <p class="muted">Set a priority for each option. The meter shows where Banff would land in 2050 if the community followed your priorities.</p>
+          <div id="choices"></div>
+        </div>
+        <aside class="card meter-card">
+          <h4>Your pathway to 2050</h4>
+          <div class="kpi" style="padding:0;border:0;"><div class="value" id="m-val">–</div><div class="note" id="m-note"></div></div>
+          <div class="meter" id="meter"><div class="fill" id="m-fill"></div></div>
+          <div class="small" id="m-msg"></div>
+          <p class="source-note">Includes trends that happen anyway and the essential actions, plus your choices. Based on 2019 Roadmap estimates; simplified.
+            <span class="badge illustrative">Illustrative</span></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Step 6 -->
+    <section class="step card" data-step="5">
+      <div class="mode-banner consult"><span class="tag">CONSULT · IDEAS</span>Feedback on what's already happening, and your ideas, will be reviewed and reported back.</div>
+      <h2>What's working, and what else should we try?</h2>
+      <div class="grid grid-2">
+        <div id="rates"></div>
+        <div>
+          <label for="idea">Your idea to reduce emissions in Banff</label>
+          <textarea id="idea" placeholder="Big or small, for residents, businesses or visitors"></textarea>
+          <label class="mt-2">Would you like to get involved?</label>
+          <div class="opt-grid">
+            <button class="opt" data-toggle><b>Join a working group</b>Buildings, energy, mobility or waste</button>
+            <button class="opt" data-toggle><b>List a project</b>Post in the Community Action Hub</button>
+            <button class="opt" data-toggle><b>Keep me updated</b>Newsletter on plan progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 7 -->
+    <section class="step card" data-step="6">
+      <h2>Your summary</h2>
+      <div class="grid grid-2">
+        <div id="summary"></div>
+        <div>
+          <h3>What happens next</h3>
+          <ol class="small">
+            <li><strong>Spring 2027:</strong> results from online, pop-up and business sessions are combined and published in a "What we heard" report.</li>
+            <li><strong>Summer 2027:</strong> the project team updates the pathway, showing which choices changed because of community input.</li>
+            <li><strong>Fall 2027:</strong> business and BLLT workshops (after peak season) test the draft implementation plan.</li>
+            <li><strong>2028:</strong> final plan to Council, with a public record of how input was used.</li>
+          </ol>
+          <p class="small muted">Timeline <span class="badge illustrative">Illustrative</span>, subject to the final work plan.</p>
+          <button class="btn primary" id="submit">Submit my responses</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-row">
+      <button class="btn ghost" id="prev">← Back</button>
+      <button class="btn primary" id="next">Next →</button>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/chart.umd.min.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    const B = window.BANFF;
+    const STEPS = ["About you", "Where emissions come from", "Changing anyway", "Essential actions", "Community choices", "Ideas & feedback", "Summary"];
+    let cur = 0;
+    const prio = {};
+
+    const stepper = document.getElementById("stepper");
+    stepper.innerHTML = STEPS.map((s, i) => `<button data-i="${i}"><span class="n">${i + 1}</span><span class="t">${s}</span></button>`).join("");
+    stepper.querySelectorAll("button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+
+    function go(i) {
+      cur = Math.max(0, Math.min(STEPS.length - 1, i));
+      document.querySelectorAll(".step").forEach(s => s.classList.toggle("active", +s.dataset.step === cur));
+      stepper.querySelectorAll("button").forEach((b, j) => { b.classList.toggle("active", j === cur); b.classList.toggle("done", j < cur); });
+      document.getElementById("prev").style.visibility = cur === 0 ? "hidden" : "visible";
+      document.getElementById("next").style.visibility = cur === STEPS.length - 1 ? "hidden" : "visible";
+      if (cur === 1) srcChart();
+      if (cur === 6) summary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.getElementById("prev").addEventListener("click", () => go(cur - 1));
+    document.getElementById("next").addEventListener("click", () => go(cur + 1));
+
+    document.querySelectorAll("#who .opt, [data-toggle]").forEach(o => o.addEventListener("click", () => o.classList.toggle("sel")));
+    document.querySelectorAll("#newinfo button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#newinfo button").forEach(x => x.classList.remove("active")); b.classList.add("active");
+    }));
+
+    let sc;
+    function srcChart() {
+      if (sc) return;
+      const s = B.sectors.filter(x => x.y2016 > 0);
+      sc = new Chart(document.getElementById("src-chart"), {
+        type: "doughnut",
+        data: { labels: s.map(x => x.name), datasets: [{ data: s.map(x => x.y2016), backgroundColor: s.map(x => x.color) }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "50%", plugins: { legend: { position: "bottom", labels: { font: { size: 11 } } },
+          tooltip: { callbacks: { label: c => `${c.label}: ${B.fmt(c.raw / 4250.8, 0)}%` } } } },
+      });
+    }
+
+    const trends = [
+      ["⚡", "Alberta's grid is getting cleaner", "Coal power has been phased out of Alberta's grid, so each kWh used in Banff produces fewer emissions than in 2016."],
+      ["🚗", "Electric vehicles are becoming mainstream", "Vehicle makers and senior governments are driving EV adoption. Most visitors arrive by car, so this matters a lot for Banff."],
+      ["🏗️", "Building codes are tightening", "National and provincial energy codes are raising the bar for new buildings over time."],
+      ["🔥", "Some renewable gas in the pipeline", "Gas utilities are blending some renewable natural gas into the supply."],
+      ["🌡️", "Warmer winters", "Fewer heating degree days slightly reduce heating demand, though climate change brings other costs."],
+    ];
+    document.getElementById("trends").innerHTML = trends.map(t => `<div class="trend"><div class="ic">${t[0]}</div><div><strong>${t[1]}</strong><br><span class="small">${t[2]}</span></div></div>`).join("");
+
+    const essentials = [
+      { a: "4", t: "Retrofit hotels and commercial buildings", why: "Commercial buildings are a quarter of emissions.", opts: ["Low-interest financing (e.g. Clean Energy Improvement Program / PACE)", "Grants and rebates", "Free energy audits and a retrofit advisor", "Phased performance requirements", "Recognition program for leaders"] },
+      { a: "3", t: "Retrofit homes", why: "Older homes use far more heat than they need to.", opts: ["One-stop retrofit navigator", "Rebates", "Bulk-buy programs", "Requirements at time of sale or renovation", "Landlord–tenant programs"] },
+      { a: "21-23", t: "Make transit the easy choice for visitors and locals", why: "Visitor driving is half of emissions.", opts: ["More frequent Roam service", "Calgary–Banff coach with bookable packages", "Fare-free or bundled passes for guests", "More intercept parking", "Employer transit passes"] },
+      { a: "18-19", t: "Buy renewable electricity", why: "Local solar alone can't cover Banff's demand.", opts: ["Town-led buyers' group", "Municipal electricity retailer", "Incentives for green power contracts", "Large-user partnerships"] },
+      { a: "17b", t: "Switch commercial heating to heat pumps", why: "Natural gas heating is the main building emissions source.", opts: ["Pilot projects on Town buildings", "Contractor training", "Incentives for hybrid systems", "Link to solar and green power"] },
+    ];
+    const essSel = {};
+    document.getElementById("essentials").innerHTML = essentials.map((e, i) => `
+      <div class="ess"><div class="flex spread"><h3>${e.t}</h3><span class="badge cls-essential">Action ${e.a}</span></div>
+        <p class="small muted">${e.why}</p>
+        <div class="opt-grid" data-ess="${i}">${e.opts.map(o => `<button class="opt">${o}</button>`).join("")}</div>
+        <input type="text" class="mt-1" placeholder="Any concerns or conditions? (optional)"></div>`).join("");
+    document.querySelectorAll("[data-ess]").forEach(g => {
+      const i = g.dataset.ess; essSel[i] = [];
+      g.querySelectorAll(".opt").forEach(o => o.addEventListener("click", () => {
+        if (o.classList.contains("sel")) { o.classList.remove("sel"); essSel[i] = essSel[i].filter(x => x !== o.textContent); return; }
+        if (essSel[i].length >= 2) { toast("Pick up to two approaches."); return; }
+        o.classList.add("sel"); essSel[i].push(o.textContent);
+      }));
+    });
+
+    const cobenefits = {
+      "29": ["Less congestion", "Better visitor experience", "Needs provincial approval"],
+      "9-12": ["Lower energy bills", "Local resilience"],
+      "7-8": ["Waste diversion", "Local energy"],
+      "26a": ["Cleaner air", "Lower fuel costs"],
+      "13b": ["Local jobs", "Lower bills"],
+      "13c-14": ["Shaded/snow-free parking", "EV charging"],
+      "30": ["Health", "Affordability"],
+      "6": ["Quick payback", "Comfort"],
+      "28": ["Affordability", "Less parking demand"],
+      "17a": ["Air conditioning", "Higher cost per tonne"],
+      "15": ["Visible demonstration", "Small impact"],
+      "13a": ["Lower bills"],
+      "16": ["Uses waste heat"],
+      "24": ["Quieter buses", "Cleaner air"],
+      "25": ["Town leadership"],
+    };
+    const choices = B.actions.filter(a => a.cls === "choice").sort((a, b) => b.v - a.v);
+    choices.forEach(a => prio[a.id] = 0.5);
+    document.getElementById("choices").innerHTML = choices.map(a => `
+      <div class="choice"><div><strong>${a.name}</strong> <span class="small muted">(${a.id})</span>
+        <div class="small muted">${a.assume}. ${a.mac < 0 ? "Saves" : "Costs"} about $${Math.abs(a.mac)} per tonne (2019 estimate).</div>
+        <div class="tags">${(cobenefits[a.id] || []).map(t => `<span>${t}</span>`).join("")}</div></div>
+        <div class="prio" data-id="${a.id}"><button data-w="0">Low</button><button data-w="0.5" class="sel">Medium</button><button data-w="1">High</button></div></div>`).join("");
+    document.querySelectorAll(".prio").forEach(p => p.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      p.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+      prio[p.dataset.id] = +b.dataset.w; meter();
+    })));
+
+    function result2050() {
+      const bau = B.bau(2050);
+      const fixed = B.actions.filter(a => a.cls !== "choice").reduce((s, a) => s + a.v, 0);
+      const ch = choices.reduce((s, a) => s + a.v * prio[a.id], 0);
+      return bau - fixed - ch;
+    }
+
+    function meter() {
+      const e = result2050();
+      const base = 425.08, target = base * 0.2;
+      const pct = (1 - e / base) * 100;
+      document.getElementById("m-val").innerHTML = `${B.fmt(e)} <small>kt in 2050</small>`;
+      document.getElementById("m-note").textContent = `${B.fmt(pct)}% below 2016 (target: 80%)`;
+      const fill = document.getElementById("m-fill");
+      fill.style.width = Math.min(100, pct / 90 * 100) + "%";
+      fill.style.background = e <= target ? "var(--green)" : pct > 70 ? "var(--gold)" : "var(--rust)";
+      const m = document.getElementById("meter");
+      m.querySelectorAll(".tick").forEach(t => t.remove());
+      m.insertAdjacentHTML("beforeend", `<div class="tick" style="left:${80 / 90 * 100}%"><span>80% target</span></div>`);
+      document.getElementById("m-msg").innerHTML = e <= target
+        ? "<strong>Your priorities reach the target.</strong> Thanks for weighing the trade-offs."
+        : `<strong>${B.fmt(e - target)} kt short of the target.</strong> Raise some priorities, or suggest new ideas in the next step.`;
+    }
+
+    const existing = ["Visitor Pay Parking", "Intercept parking lots", "Roam Transit service", "Public EV charging (e.g. Bear Street Parkade)", "Solar PV incentive program", "Waste diversion programs"];
+    document.getElementById("rates").innerHTML = `<label>How well are these working?</label>` + existing.map((x, i) => `
+      <div class="rate"><span>${x}</span><span class="stars" data-r="${i}">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}">★</button>`).join("")}</span></div>`).join("");
+    const rates = {};
+    document.querySelectorAll(".stars").forEach(s => s.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      rates[s.dataset.r] = +b.dataset.n;
+      s.querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.n <= +b.dataset.n));
+    })));
+
+    function summary() {
+      const e = result2050();
+      const hi = choices.filter(a => prio[a.id] === 1).map(a => a.name);
+      const lo = choices.filter(a => prio[a.id] === 0).map(a => a.name);
+      const who = [...document.querySelectorAll("#who .opt.sel b")].map(b => b.textContent);
+      document.getElementById("summary").innerHTML = `
+        <div class="card kpi ${e <= 85 ? "good" : "warn"}"><div class="label">Your 2050 pathway</div><div class="value">${B.fmt(e)} <small>kt</small></div>
+          <div class="note">${B.fmt((1 - e / 425.08) * 100)}% below 2016</div></div>
+        <p class="mt-2"><strong>You are:</strong> ${who.join(", ") || "not specified"}</p>
+        <p><strong>Your high priorities:</strong> ${hi.join("; ") || "none selected"}</p>
+        <p><strong>Your low priorities:</strong> ${lo.join("; ") || "none selected"}</p>
+        <p><strong>Approaches chosen for essential actions:</strong> ${Object.values(essSel).flat().length} selected</p>
+        <p><strong>Idea submitted:</strong> ${document.getElementById("idea").value ? "Yes" : "No"}</p>`;
+    }
+    document.getElementById("submit").addEventListener("click", () => toast("Thank you! (Demo) Responses would be stored securely under Alberta FOIP rules."));
+
+    meter();
+    go(0);
+  })();
+  </script>
+</body>
+</html>
